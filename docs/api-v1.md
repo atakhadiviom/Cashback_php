@@ -136,6 +136,37 @@ Content-Type: application/json
 
 انواع: `birthday`, `winback`, `points_expiry`, `service_due`, `contract_renewal`, `custom`.
 
+## کمپین زمان‌بندی‌شده (یادآوری یا کد تخفیف سر یک ساعت)
+
+| متد | مسیر | توضیح |
+|---|---|---|
+| GET | `/api/v1/club/campaigns` | فهرست کمپین‌ها + تکرارها و وضعیت‌ها |
+| POST | `/api/v1/club/campaigns` | ساخت کمپین؛ `send_now:true` ارسال فوری، `preview_only:true` فقط شمارش گیرنده |
+| GET | `/api/v1/club/campaigns/{id}` | جزئیات + تعداد گیرنده/ارسال‌شده/در صف |
+| PUT/PATCH | `/api/v1/club/campaigns/{id}` | فقط لغو: `{"status":"canceled"}` |
+| DELETE | `/api/v1/club/campaigns/{id}` | حذف کمپین |
+| POST | `/api/v1/club/campaigns/{id}/send` | زمان‌بندی را به «همین حالا» تغییر می‌دهد و صف را می‌سازد |
+
+```json
+{
+  "title": "تخفیف ماهانه باشگاه",
+  "message": "{full_name} عزیز، کد تخفیف این ماه شما: {discount_code}",
+  "discount_code": "MONTH15",
+  "scheduled_at": "1404/01/05 09:00",
+  "repeat_rule": "monthly",
+  "segment": "loyal",
+  "tier_id": 2,
+  "tag_id": 4,
+  "birthday_month": 3,
+  "q": "0912"
+}
+```
+
+- `scheduled_at` هم تاریخ جلالی (`1404/01/05 09:00`) و هم میلادی (`2025-03-25 09:00`) را می‌پذیرد؛ بدون ساعت = ۱۰:۰۰.
+- `repeat_rule`: `once` | `weekly` | `monthly`.
+- فیلترها همه اختیاری‌اند؛ خالی بودن یعنی همهٔ مشتریان.
+- هر کمپین فقط یک‌بار برای هر مشتری در هر دوره پیام می‌فرستد و سقف ارسال روزانهٔ باشگاه را رعایت می‌کند.
+
 ## جشنواره‌ها و تخفیفات ویژه
 
 | متد | مسیر | توضیح |

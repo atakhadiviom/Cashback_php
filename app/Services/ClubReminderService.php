@@ -138,8 +138,10 @@ final class ClubReminderService
                 continue;
             }
 
-            $rule = $this->rules->find((int) $reminder['rule_id']);
-            $message = $this->renderMessage($rule !== null ? (string) $rule['template'] : '', $reminder);
+            $rule = (int) $reminder['rule_id'] > 0 ? $this->rules->find((int) $reminder['rule_id']) : null;
+            $message = $rule !== null
+                ? $this->renderMessage((string) $rule['template'], $reminder)
+                : trim((string) ($reminder['message'] ?? ''));
             if ($message === '') {
                 $this->reminders->markSkipped((int) $reminder['id'], 'قالب پیام خالی است.');
                 $skipped++;

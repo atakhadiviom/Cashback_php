@@ -70,6 +70,14 @@ final class ApiRouter
         ['GET', '/api/v1/reminders', [\App\Controllers\Api\RemindersController::class, 'queue']],
         ['POST', '/api/v1/reminders/plan', [\App\Controllers\Api\RemindersController::class, 'plan']],
         ['POST', '/api/v1/reminders/dispatch', [\App\Controllers\Api\RemindersController::class, 'dispatch']],
+
+        ['GET', '/api/v1/club/campaigns', [\App\Controllers\Api\ClubCampaignsController::class, 'index']],
+        ['POST', '/api/v1/club/campaigns', [\App\Controllers\Api\ClubCampaignsController::class, 'create']],
+        ['GET', '/api/v1/club/campaigns/{id}', [\App\Controllers\Api\ClubCampaignsController::class, 'show']],
+        ['PUT', '/api/v1/club/campaigns/{id}', [\App\Controllers\Api\ClubCampaignsController::class, 'update']],
+        ['PATCH', '/api/v1/club/campaigns/{id}', [\App\Controllers\Api\ClubCampaignsController::class, 'update']],
+        ['DELETE', '/api/v1/club/campaigns/{id}', [\App\Controllers\Api\ClubCampaignsController::class, 'destroy']],
+        ['POST', '/api/v1/club/campaigns/{id}/send', [\App\Controllers\Api\ClubCampaignsController::class, 'send']],
     ];
 
     public function dispatch(string $method, string $path): void

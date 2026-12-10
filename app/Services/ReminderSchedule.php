@@ -18,6 +18,11 @@ final class ReminderSchedule
         'custom' => 'یادآوری دستی',
     ];
 
+    /** Queue rows that come from a scheduled campaign rather than a rule. */
+    public const EXTRA_LABELS = [
+        'campaign' => 'کمپین زمان‌بندی‌شده',
+    ];
+
     public static function dueAt(string $anchorDate, string $direction, int $offsetDays, string $timeOfDay = '10:00:00'): string
     {
         $anchor = substr(trim($anchorDate), 0, 10);
@@ -74,6 +79,6 @@ final class ReminderSchedule
 
     public static function kindLabel(string $kind): string
     {
-        return self::KINDS[$kind] ?? $kind;
+        return self::KINDS[$kind] ?? self::EXTRA_LABELS[$kind] ?? $kind;
     }
 }

@@ -27,6 +27,7 @@ $exampleWinback = Jalali::formatDate(date('Y-m-d', strtotime('-60 days')));
                 <a class="list-group-item list-group-item-action" href="#g-levels">۲) سطح‌بندی خودکار</a>
                 <a class="list-group-item list-group-item-action" href="#g-rfm">۳) بخش‌بندی RFM</a>
                 <a class="list-group-item list-group-item-action" href="#g-reminders">۴) یادآوری زمان‌بندی‌شده</a>
+                <a class="list-group-item list-group-item-action" href="#g-scheduled">۴-۲) کمپین زمان‌بندی‌شده (یادآوری یا کد تخفیف)</a>
                 <a class="list-group-item list-group-item-action" href="#g-campaign">۵) کمپین گروهی</a>
                 <a class="list-group-item list-group-item-action" href="#g-festival">۶) جشنواره و تخفیف ویژه</a>
                 <a class="list-group-item list-group-item-action" href="#g-sms">۷) تنظیم پیامک‌ها</a>
@@ -108,6 +109,34 @@ $exampleWinback = Jalali::formatDate(date('Y-m-d', strtotime('-60 days')));
                 <ul class="small mb-0">
                     <li>سقف ارسال روزانه و حداقل فاصله بین دو پیام به یک مشتری در تنظیمات باشگاه است (پیش‌فرض ۲۰۰ و ۷ روز).</li>
                     <li>مثال: بخش «در خطر» + پیام «{full_name} عزیز، امتیاز شما در کیف پول منتظر است» → پیش‌نمایش ۳۸ گیرنده → ارسال.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mb-3" id="g-scheduled">
+            <div class="card-header bg-white fw-bold">۴-۲) کمپین زمان‌بندی‌شده: «سر یک ساعت مشخص، برای یک گروه انتخابی»</div>
+            <div class="card-body">
+                <p class="mb-2">مسیر: <strong>مدیریت ← کمپین زمان‌بندی‌شده</strong> (<a href="<?= e(url('/admin/club-campaigns')) ?>">/admin/club-campaigns</a>).
+                    تفاوتش با «قواعد یادآوری» این است که اینجا تاریخ و ساعت را خودت می‌دهی و لازم نیست به تاریخ خرید/سرویس مشتری گره بخورد.</p>
+                <div class="table-responsive mb-2">
+                    <table class="table table-sm small">
+                        <thead><tr><th>فیلد</th><th>مثال ۱: یادآوری نوبت آرایشگاه</th><th>مثال ۲: کد تخفیف ماهانه</th></tr></thead>
+                        <tbody>
+                            <tr><td class="text-muted">عنوان</td><td>یادآوری آرایشگاه</td><td>تخفیف ماهانه باشگاه</td></tr>
+                            <tr><td class="text-muted">تاریخ و ساعت</td><td><?= e(Jalali::formatDate(date('Y-m-d', strtotime('+1 day')))) ?> ۱۰:۰۰</td><td><?= e(Jalali::formatDate(date('Y-m-d', strtotime('+3 days')))) ?> ۰۹:۰۰</td></tr>
+                            <tr><td class="text-muted">تکرار</td><td>یک‌بار</td><td>هر ماه</td></tr>
+                            <tr><td class="text-muted">کد تخفیف</td><td>—</td><td>MONTH15</td></tr>
+                            <tr><td class="text-muted">مخاطب</td><td>برچسب «آرایشگاه»</td><td>بخش «مشتریان وفادار»</td></tr>
+                            <tr><td class="text-muted">متن</td><td>{full_name} عزیز، نوبت شما فردا ساعت ۱۷:۰۰ است.</td><td>{full_name} عزیز، کد تخفیف این ماه شما: {discount_code}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <ul class="small mb-0">
+                    <li>دکمهٔ «پیش‌نمایش تعداد گیرنده» فقط می‌شمارد و چیزی نمی‌فرستد.</li>
+                    <li>«ذخیره و زمان‌بندی» کمپین را در صف می‌گذارد؛ کرون هر ۱۵ دقیقه زمان‌های رسیده را به صف ارسال می‌برد و سقف روزانه رعایت می‌شود.</li>
+                    <li>«ذخیره و ارسال فوری» همان کمپین را همین حالا برای همه گیرنده‌ها می‌فرستد.</li>
+                    <li>هر مشتری در هر دوره فقط یک‌بار پیام می‌گیرد (کلید یکتا برای جلوگیری از ارسال تکراری).</li>
+                    <li>در متن می‌توانی از <code>{discount_code}</code>، <code>{full_name}</code>، <code>{date}</code>، <code>{company_name}</code> استفاده کنی.</li>
                 </ul>
             </div>
         </div>

@@ -169,10 +169,20 @@ final class CronRunnerService
     /** @return array{ok: bool, messages: string[]} */
     public function runClubReminders(): array
     {
+        $messages = [];
+        $campaigns = (new ClubCampaignService())->planDue();
+        foreach ($campaigns['messages'] as $message) {
+            $messages[] = $message;
+        }
+
         $result = (new ClubReminderService())->dispatch(100);
+        foreach ($result['messages'] as $message) {
+            $messages[] = $message;
+        }
+        (new ClubCampaignService())->closeFinished();
         $this->state->markRun('club_reminders');
 
-        return ['ok' => $result['ok'], 'messages' => $result['messages']];
+        return ['ok' => $result['ok'], 'messages' => $messages];
     }
 
     /** @return array{ok: bool, messages: string[]} */

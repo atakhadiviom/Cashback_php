@@ -10,6 +10,7 @@ use App\Controllers\Admin\CpanelSettingsController;
 use App\Controllers\Admin\CronController as AdminCronController;
 use App\Controllers\Admin\CustomerImportController;
 use App\Controllers\Admin\ClubReminderController;
+use App\Controllers\Admin\ClubCampaignController;
 use App\Controllers\Admin\ClubSettingsController;
 use App\Controllers\Admin\FestivalController;
 use App\Controllers\Admin\LoyaltyController;
@@ -164,6 +165,13 @@ $router->post('/admin/club-reminders/plan', [ClubReminderController::class, 'pla
 $router->post('/admin/club-reminders/dispatch', [ClubReminderController::class, 'dispatch'], true, 'admin', 'manage_loyalty');
 $router->post('/admin/club-reminders/campaign', [ClubReminderController::class, 'campaign'], true, 'admin', 'manage_loyalty');
 $router->post('/admin/club-reminders/test', [ClubReminderController::class, 'test'], true, 'admin', 'manage_loyalty');
+
+$router->get('/admin/club-campaigns', [ClubCampaignController::class, 'index'], true, 'admin', 'manage_loyalty');
+$router->post('/admin/club-campaigns/store', [ClubCampaignController::class, 'store'], true, 'admin', 'manage_loyalty');
+$router->post('/admin/club-campaigns/send-now', [ClubCampaignController::class, 'sendNow'], true, 'admin', 'manage_loyalty');
+$router->post('/admin/club-campaigns/cancel', [ClubCampaignController::class, 'cancel'], true, 'admin', 'manage_loyalty');
+$router->post('/admin/club-campaigns/delete', [ClubCampaignController::class, 'delete'], true, 'admin', 'manage_loyalty');
+$router->post('/admin/club-campaigns/run', [ClubCampaignController::class, 'run'], true, 'admin', 'manage_loyalty');
 
 // --- festivals / special-discount campaigns
 $router->get('/admin/festivals', [FestivalController::class, 'index'], true, 'admin', 'manage_loyalty');
