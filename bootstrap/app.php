@@ -16,6 +16,16 @@ if (PHP_VERSION_ID < 80100) {
 }
 
 $rootPath = dirname(__DIR__);
+
+// Route PHP warnings/fatals into storage/logs so the panel can show them and
+// nothing leaks into HTTP responses.
+$logDir = $rootPath . '/storage/logs';
+if (is_dir($logDir) || @mkdir($logDir, 0755, true) || is_dir($logDir)) {
+    @ini_set('error_log', $logDir . '/php-error.log');
+    @ini_set('log_errors', '1');
+}
+@ini_set('display_errors', '0');
+
 $rootConfig = $rootPath . '/cashback_config.php';
 $externalConfig = dirname($rootPath) . '/cashback_config.php';
 $internalConfig = $rootPath . '/config/config.php';

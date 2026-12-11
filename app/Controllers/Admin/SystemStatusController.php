@@ -10,6 +10,7 @@ use App\Core\Flash;
 use App\Core\View;
 use App\Repositories\CronStateRepository;
 use App\Repositories\SmsRepository;
+use App\Services\ActivityLogger;
 use App\Services\CpanelCronService;
 use App\Services\SchemaHealthService;
 
@@ -57,10 +58,34 @@ final class SystemStatusController
             'databaseName' => (string) \config_value('database.name', ''),
             'cpanelEnabled' => $cpanel->isEnabled(),
             'cpanelStatus' => $cpanelStatus,
+            'backups' => (new \App\Services\DatabaseBackupService())->list(15),
+            'errorLogTail' => $this->errorLogTail(),
         ]);
     }
 
-    /** @return list<array{label: string, status: string, ok: bool, detail: string}> */
+    public function backupDatabase(): void
+    {
+        Csrf::requireValid();
+        $result = (new \App\Services\DatabaseBackupService())->run();
+        (new ActivityLogger())->log('settings_update', 'پشتیبان دیتابیس: ' . (string) ($result['file'] ?? 'ناموفق'));
+        Flash::set($result['ok'] ? 'success' : 'danger', implode(' ', $result['messages']));
+        \redirect('/admin/system-status');
+    }
+
+    /** Last lines of storage/logs/php-error.log, for the status page. */
+    private function errorLogTail(int $lines = 40): string
+    {
+        $path = dirname(__DIR__, 3) . '/storage/logs/php-error.log';
+        if (!is_file($path) || !is_readable($path)) {
+            return '';
+        }
+
+        $content = (string) @file_get_contents($path, false, null, max(0, (int) @filesize($path) - 32768));
+        $rows = preg_split('/\R/', trim($content)) ?: [];
+
+        return implode("\n", array_slice($rows, -$lines));
+    }
+
     private function healthChecks(string $storagePath): array
     {
         $checks = [

@@ -14,6 +14,10 @@
             <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
             <button class="btn btn-outline-secondary" title="اگر بعد از آپدیت تغییری ندیدی، این را بزن"><i class="bi bi-arrow-repeat"></i> پاک‌سازی کش (OPcache)</button>
         </form>
+        <form method="post" action="<?= e(url('/admin/system-status/backup')) ?>" class="d-inline" data-confirm="پشتیبان دیتابیس ساخته شود؟">
+            <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
+            <button class="btn btn-outline-primary"><i class="bi bi-database"></i> پشتیبان دیتابیس</button>
+        </form>
     </div>
 </div>
 
@@ -172,10 +176,52 @@ $cpanelPhp = \config_value('cpanel.php_path', '/usr/local/bin/ea-php81');
 <?= e($cpanelPhp) ?> <?= e($cpanelAppRoot) ?>/cron/run.php due_date_reminders
 
 # Retry Failed SMS (Every 15 min)
-<?= e($cpanelPhp) ?> <?= e($cpanelAppRoot) ?>/cron/run.php sms_retry</code></pre>
+<?= e($cpanelPhp) ?> <?= e($cpanelAppRoot) ?>/cron/run.php sms_retry
+
+# Daily database backup (03:45) and log pruning (04:15)
+<?= e($cpanelPhp) ?> <?= e($cpanelAppRoot) ?>/cron/run.php db_backup
+<?= e($cpanelPhp) ?> <?= e($cpanelAppRoot) ?>/cron/run.php log_prune</code></pre>
             <p class="small mb-0">در cPanel → Cron Jobs این دستورات را اضافه کنید.</p>
             </details>
         </div>
     </div>
     <?php endif; ?>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span><i class="bi bi-database"></i> پشتیبان‌های دیتابیس</span>
+        <span class="text-muted small">پوشه: storage/backups — نگهداری پیش‌فرض ۱۴ روز</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead><tr><th>فایل</th><th>حجم</th><th>تاریخ</th></tr></thead>
+            <tbody>
+            <?php foreach (($backups ?? []) as $backup): ?>
+                <tr>
+                    <td class="ltr small"><?= e($backup['name']) ?></td>
+                    <td class="ltr small"><?= e(number_format($backup['size'] / 1024, 1)) ?> KB</td>
+                    <td class="small"><?= e(\App\Core\Jalali::formatDateTime(date('Y-m-d H:i:s', $backup['modified']))) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            <?php if (empty($backups)): ?>
+                <tr><td colspan="3" class="text-muted">هنوز پشتیبانی از دیتابیس گرفته نشده است؛ دکمهٔ «پشتیبان دیتابیس» را بزن یا کرون روزانه را فعال کن.</td></tr>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white small text-muted">
+        کرون روزانه: <code class="ltr">cron/run.php db_backup</code> — پاک‌سازی لاگ‌های قدیمی: <code class="ltr">cron/run.php log_prune</code>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header bg-white fw-bold"><i class="bi bi-bug"></i> آخرین خطاهای PHP</div>
+    <div class="card-body">
+        <?php if (trim((string) ($errorLogTail ?? '')) !== ''): ?>
+            <pre class="bg-dark text-light rounded p-3 small ltr mb-0" style="max-height:320px;overflow:auto;direction:ltr;text-align:left"><?= e($errorLogTail) ?></pre>
+        <?php else: ?>
+            <div class="text-muted small">خطایی در <code class="ltr">storage/logs/php-error.log</code> ثبت نشده است.</div>
+        <?php endif; ?>
+    </div>
 </div>

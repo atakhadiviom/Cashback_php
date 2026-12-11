@@ -30,6 +30,7 @@ use App\Controllers\DashboardController;
 use App\Controllers\DueDateController;
 use App\Controllers\FollowupController;
 use App\Controllers\GuideController;
+use App\Controllers\HealthController;
 use App\Controllers\PortalController;
 use App\Controllers\PurchaseController;
 use App\Controllers\PurchaseVoidController;
@@ -45,6 +46,7 @@ $router = new Router();
 $router->get('/', [DashboardController::class, 'index']);
 $router->get('/dashboard', [DashboardController::class, 'index']);
 $router->get('/login', [AuthController::class, 'login'], false);
+$router->get('/healthz', [HealthController::class, 'index'], false);
 $router->post('/login', [AuthController::class, 'authenticate'], false);
 $router->post('/logout', [AuthController::class, 'logout']);
 
@@ -133,6 +135,7 @@ $router->post('/admin/cron/run', [AdminCronController::class, 'run'], true, 'adm
 $router->post('/admin/cron/setup-cpanel', [SystemStatusController::class, 'setupCpanelCron'], true, 'admin');
 $router->post('/admin/migrations/run', [SystemStatusController::class, 'runMigrations'], true, 'admin');
 $router->post('/admin/system-status/clear-cache', [SystemStatusController::class, 'clearCache'], true, 'admin');
+$router->post('/admin/system-status/backup', [SystemStatusController::class, 'backupDatabase'], true, 'admin');
 $router->get('/admin/cashback-settings', [CashbackSettingsController::class, 'edit'], true, 'admin');
 $router->post('/admin/cashback-settings', [CashbackSettingsController::class, 'update'], true, 'admin');
 $router->get('/admin/customers/import', [CustomerImportController::class, 'form'], true, 'admin');

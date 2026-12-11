@@ -108,17 +108,34 @@ final class CustomerRepository
         return $stmt->fetch() ?: null;
     }
 
-    public function search(array $filters, int $limit = 200): array
+    public function search(array $filters, int $limit = 200, int $offset = 0): array
     {
         [$where, $params] = $this->filters($filters);
         $sql = 'SELECT c.*, u.name AS created_by_name FROM customers c LEFT JOIN users u ON u.id = c.created_by';
         if ($where) {
             $sql .= ' WHERE ' . implode(' AND ', $where);
         }
-        $sql .= ' ORDER BY c.id DESC LIMIT ' . $limit;
+        $sql .= ' ORDER BY c.id DESC LIMIT ' . max(1, $limit);
+        if ($offset > 0) {
+            $sql .= ' OFFSET ' . max(0, $offset);
+        }
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll();
+    }
+
+    /** Total rows for the same filters, used by the paginated customer list. */
+    public function countSearch(array $filters): int
+    {
+        [$where, $params] = $this->filters($filters);
+        $sql = 'SELECT COUNT(*) FROM customers c';
+        if ($where) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return (int) $stmt->fetchColumn();
     }
 
     public function birthdayTodayWithoutHistory(int $year): array

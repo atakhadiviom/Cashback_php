@@ -25,7 +25,11 @@ final class CustomerController
     public function index(): void
     {
         $filters = $_GET;
-        $customers = (new CustomerRepository())->search($filters);
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = 50;
+        $repository = new CustomerRepository();
+        $customers = $repository->search($filters, $perPage, ($page - 1) * $perPage);
+        $total = $repository->countSearch($filters);
         $ids = array_map(static fn (array $row): int => (int) $row['id'], $customers);
         View::render('customers/index', compact('customers', 'filters') + [
             'segmentMap' => (new \App\Repositories\SegmentRepository())->mapForCustomers($ids),
@@ -33,6 +37,10 @@ final class CustomerController
             'segments' => (new \App\Repositories\SegmentRepository())->catalog(),
             'tiers' => (new TierRepository())->all(),
             'allTags' => (new \App\Repositories\CustomerTagRepository())->all(),
+            'page' => $page,
+            'perPage' => $perPage,
+            'total' => $total,
+            'lastPage' => max(1, (int) ceil($total / $perPage)),
         ]);
     }
 

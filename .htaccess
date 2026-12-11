@@ -22,10 +22,17 @@ Options -Indexes
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
     Header always set X-Permitted-Cross-Domain-Policies "none"
+    Header always set Content-Security-Policy-Report-Only "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'"
 </IfModule>
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Force HTTPS (set "force_https_off" in a site .htaccess to opt out on a host without SSL)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteCond %{REQUEST_URI} !^/force_https_off
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
     RewriteRule ^app\.css$ public/assets/css/app.css [L]
     RewriteRule ^bootstrap\.rtl\.min\.css$ public/assets/vendor/bootstrap/bootstrap.rtl.min.css [L]

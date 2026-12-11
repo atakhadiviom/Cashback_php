@@ -32,7 +32,8 @@ Content-Type: application/json
 
 | متد | مسیر | توضیح |
 |---|---|---|
-| GET | `/api/v1/health` | نسخه، زمان، وضعیت دیتابیس |
+| GET | `/healthz` | بدون کلید؛ `{"ok":true,"version":"…","database":true}` — برای مانیتورینگ بیرونی |
+| GET | `/api/v1/health` | با کلید API؛ نسخه، زمان، وضعیت دیتابیس |
 
 ## مشتریان
 

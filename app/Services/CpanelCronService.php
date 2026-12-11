@@ -164,6 +164,22 @@ final class CpanelCronService
                 'weekday' => '*',
                 'command' => "{$php} {$root}/cron/run.php festival_send",
             ],
+            [
+                'minute' => '45',
+                'hour' => '3',
+                'day' => '*',
+                'month' => '*',
+                'weekday' => '*',
+                'command' => "{$php} {$root}/cron/run.php db_backup",
+            ],
+            [
+                'minute' => '15',
+                'hour' => '4',
+                'day' => '*',
+                'month' => '*',
+                'weekday' => '*',
+                'command' => "{$php} {$root}/cron/run.php log_prune",
+            ],
         ];
 
         $existing = $this->listCrons();

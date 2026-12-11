@@ -223,12 +223,58 @@ final class CronRunnerService
     }
 
     /** @return array{ok: bool, messages: string[]} */
+    public function runDatabaseBackup(): array
+    {
+        $result = (new DatabaseBackupService())->run();
+        $this->state->markRun('db_backup');
+
+        return ['ok' => $result['ok'], 'messages' => $result['messages']];
+    }
+
+    /** @return array{ok: bool, messages: string[]} */
+    public function runLogPrune(): array
+    {
+        $days = max(30, (int) \config_value('logs.retention_days', 180));
+        $cutoff = date('Y-m-d H:i:s', strtotime('-' . $days . ' days'));
+        $pdo = \App\Core\Database::pdo();
+        $removed = 0;
+
+        foreach (['activity_logs', 'sms_logs', 'login_attempts'] as $table) {
+            try {
+                $statement = $pdo->prepare('DELETE FROM ' . $table . ' WHERE created_at < :cutoff LIMIT 20000');
+                $statement->execute(['cutoff' => $cutoff]);
+                $removed += $statement->rowCount();
+            } catch (\Throwable) {
+            }
+        }
+
+        $this->state->markRun('log_prune');
+
+        return ['ok' => true, 'messages' => ['لاگ‌های قدیمی‌تر از ' . $days . ' روز: ' . $removed . ' ردیف حذف شد.']];
+    }
+
+    /** @return array{ok: bool, messages: string[]} */
     public function runDailyTasks(): array
     {
         $messages = [];
-        foreach ([$this->runBirthdaySms(), $this->runContractRenewalReminders(), $this->runDueDateReminders(), $this->runCashbackExpiry(), $this->runTierRefresh(), $this->runClubPlan()] as $result) {
-            $messages = array_merge($messages, $result['messages']);
+        $tasks = [
+            'birthday' => fn (): array => $this->runBirthdaySms(),
+            'contract_renewal' => fn (): array => $this->runContractRenewalReminders(),
+            'due_date_reminders' => fn (): array => $this->runDueDateReminders(),
+            'cashback_expiry' => fn (): array => $this->runCashbackExpiry(),
+            'tier_refresh' => fn (): array => $this->runTierRefresh(),
+            'club_plan' => fn (): array => $this->runClubPlan(),
+            'db_backup' => fn (): array => $this->runDatabaseBackup(),
+            'log_prune' => fn (): array => $this->runLogPrune(),
+        ];
+
+        foreach ($tasks as $task => $run) {
+            if (!$this->state->shouldRunDaily($task)) {
+                continue;
+            }
+            $messages = array_merge($messages, $run()['messages']);
         }
+
         return ['ok' => true, 'messages' => $messages];
     }
 
@@ -247,6 +293,8 @@ final class CronRunnerService
             'tier_refresh' => $this->runTierRefresh(),
             'segment_refresh' => $this->runSegmentRefresh(),
             'festival_send' => $this->runFestivalSend(),
+            'db_backup' => $this->runDatabaseBackup(),
+            'log_prune' => $this->runLogPrune(),
             'all' => $this->runAll(),
             default => ['ok' => false, 'messages' => ['Unknown cron task.']],
         };
@@ -259,6 +307,20 @@ final class CronRunnerService
         foreach ([$this->runDailyTasks(), $this->runSmsRetry()] as $result) {
             $messages = array_merge($messages, $result['messages']);
         }
+
+        // Interval tasks: a single "all" cron (every 15 minutes) covers them too.
+        $minutes = (int) \config_value('cron.sms_retry_interval_minutes', 15);
+        $intervalTasks = [
+            'club_reminders' => fn (): array => $this->runClubReminders(),
+            'festival_send' => fn (): array => $this->runFestivalSend(),
+        ];
+        foreach ($intervalTasks as $task => $run) {
+            if (!$this->state->shouldRunInterval($task, $minutes)) {
+                continue;
+            }
+            $messages = array_merge($messages, $run()['messages']);
+        }
+
         return ['ok' => true, 'messages' => $messages];
     }
 
