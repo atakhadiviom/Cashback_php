@@ -215,6 +215,43 @@ $cpanelPhp = \config_value('cpanel.php_path', '/usr/local/bin/ea-php81');
     </div>
 </div>
 
+<div class="card mt-3 border-danger">
+    <div class="card-header bg-white fw-bold text-danger"><i class="bi bi-arrow-counterclockwise"></i> بازیابی دیتابیس</div>
+    <div class="card-body">
+        <div class="alert alert-warning small mb-3">
+            بازیابی، داده‌های فعلی را با محتوای فایل پشتیبان جایگزین می‌کند. پیش از اجرا، برنامه خودش یک پشتیبان ایمنی از وضعیت فعلی می‌سازد و در پوشهٔ پشتیبان‌ها نگه می‌دارد.
+            بعد از بازیابی از حساب خارج می‌شوی و باید دوباره وارد شوی.
+        </div>
+        <form method="post" action="<?= e(url('/admin/system-status/restore')) ?>" enctype="multipart/form-data"
+              data-confirm="دیتابیس با این پشتیبان جایگزین شود؟ این عملیات برگشت‌پذیر نیست (فقط با پشتیبان ایمنی).">
+            <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small mb-0">از پشتیبان‌های موجود</label>
+                    <select class="form-select form-select-sm ltr" name="backup_name">
+                        <option value="">— انتخاب کنید —</option>
+                        <?php foreach (($backups ?? []) as $backup): ?>
+                            <option value="<?= e($backup['name']) ?>"><?= e($backup['name']) ?> (<?= e(number_format($backup['size'] / 1024, 1)) ?> KB)</option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small mb-0">یا آپلود فایل</label>
+                    <input class="form-control form-control-sm ltr" type="file" name="restore_file" accept=".sql,.gz,.sql.gz">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small mb-0">برای تأیید «بازیابی» را بنویس</label>
+                    <input class="form-control form-control-sm" name="confirm_text" placeholder="بازیابی" autocomplete="off">
+                </div>
+                <div class="col-12">
+                    <button class="btn btn-sm btn-danger"><i class="bi bi-arrow-counterclockwise"></i> بازیابی دیتابیس</button>
+                    <span class="text-muted small ms-2">سقف آپلود هاست: <?= e((string) ($uploadLimit ?? '-')) ?> (post: <?= e((string) ($postLimit ?? '-')) ?>)</span>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="card mt-3">
     <div class="card-header bg-white fw-bold"><i class="bi bi-bug"></i> آخرین خطاهای PHP</div>
     <div class="card-body">

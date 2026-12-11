@@ -136,6 +136,7 @@ $router->post('/admin/cron/setup-cpanel', [SystemStatusController::class, 'setup
 $router->post('/admin/migrations/run', [SystemStatusController::class, 'runMigrations'], true, 'admin');
 $router->post('/admin/system-status/clear-cache', [SystemStatusController::class, 'clearCache'], true, 'admin');
 $router->post('/admin/system-status/backup', [SystemStatusController::class, 'backupDatabase'], true, 'admin');
+$router->post('/admin/system-status/restore', [SystemStatusController::class, 'restoreDatabase'], true, 'admin');
 $router->get('/admin/cashback-settings', [CashbackSettingsController::class, 'edit'], true, 'admin');
 $router->post('/admin/cashback-settings', [CashbackSettingsController::class, 'update'], true, 'admin');
 $router->get('/admin/customers/import', [CustomerImportController::class, 'form'], true, 'admin');

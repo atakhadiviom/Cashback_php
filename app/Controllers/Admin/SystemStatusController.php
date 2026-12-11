@@ -60,7 +60,45 @@ final class SystemStatusController
             'cpanelStatus' => $cpanelStatus,
             'backups' => (new \App\Services\DatabaseBackupService())->list(15),
             'errorLogTail' => $this->errorLogTail(),
+            'uploadLimit' => (string) ini_get('upload_max_filesize'),
+            'postLimit' => (string) ini_get('post_max_size'),
         ]);
+    }
+
+    public function restoreDatabase(): void
+    {
+        Csrf::requireValid();
+
+        if (trim((string) ($_POST['confirm_text'] ?? '')) !== 'بازیابی') {
+            Flash::set('danger', 'برای تأیید بازیابی، عبارت «بازیابی» را دقیقاً در کادر بنویس.');
+            \redirect('/admin/system-status');
+            return;
+        }
+
+        $service = new \App\Services\DatabaseRestoreService();
+        $file = $_FILES['restore_file'] ?? null;
+        $backupName = trim((string) ($_POST['backup_name'] ?? ''));
+
+        if (is_array($file) && (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $result = $service->restoreUploaded($file);
+        } elseif ($backupName !== '') {
+            $result = $service->restoreFile($backupName);
+        } else {
+            Flash::set('danger', 'یک پشتیبان از فهرست انتخاب کن یا فایل .sql/.sql.gz آپلود کن.');
+            \redirect('/admin/system-status');
+            return;
+        }
+
+        (new ActivityLogger())->log('settings_update', 'بازیابی دیتابیس از ' . ($backupName !== '' ? $backupName : 'فایل آپلودی') . ' — ' . ($result['ok'] ? 'موفق' : 'ناموفق'));
+
+        if ($result['ok']) {
+            Flash::set('success', implode(' ', $result['messages']) . ' حالا دوباره وارد شو.');
+            \redirect('/login');
+            return;
+        }
+
+        Flash::set('danger', implode(' ', $result['messages']));
+        \redirect('/admin/system-status');
     }
 
     public function backupDatabase(): void
