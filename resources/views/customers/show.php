@@ -38,6 +38,7 @@ $txLabels = ['cashback' => 'کش‌بک', 'reduction' => 'کسر', 'reversal' =>
 <?php
 $clubSegment = $segment ?? null;
 $clubTags = $tags ?? [];
+$clubGroups = $groups ?? [];
 $clubSpend = (float) ($tierSpend ?? 0);
 $clubNextTier = $nextTier ?? null;
 $clubProgress = $clubNextTier !== null && (float) $clubNextTier['min_lifetime_spend'] > 0
@@ -57,6 +58,11 @@ $clubReminders = $upcomingReminders ?? [];
             <?php endif; ?>
             <?php foreach ($clubTags as $tag): ?>
                 <span class="badge text-bg-light border"><?= e((string) $tag['name']) ?></span>
+            <?php endforeach; ?>
+            <?php foreach ($clubGroups as $clubGroup): ?>
+                <a class="badge text-bg-primary text-decoration-none" href="<?= e(url('/customers/groups/show?id=' . (int) $clubGroup['id'])) ?>">
+                    <i class="bi bi-collection"></i> <?= e((string) $clubGroup['name']) ?>
+                </a>
             <?php endforeach; ?>
         </div>
     </div>

@@ -192,4 +192,74 @@ final class CustomerGroupRepository
 
         return $added;
     }
+
+    /** @return array<int, array<string, mixed>> */
+    public function forCustomer(int $customerId): array
+    {
+        try {
+            $stmt = $this->pdo->prepare(
+                'SELECT g.id, g.name, g.category
+                   FROM customer_group_members m
+                   JOIN customer_groups g ON g.id = m.group_id
+                  WHERE m.customer_id = :customer_id
+                  ORDER BY g.name ASC'
+            );
+            $stmt->execute(['customer_id' => $customerId]);
+
+            return $stmt->fetchAll();
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /** @return array<int, int> */
+    public function groupIdsForCustomer(int $customerId): array
+    {
+        return array_map(static fn (array $row): int => (int) $row['id'], $this->forCustomer($customerId));
+    }
+
+    /**
+     * Replace the customer's group memberships with the given list.
+     *
+     * @param array<int, int> $groupIds
+     */
+    public function sync(int $customerId, array $groupIds): void
+    {
+        $groupIds = array_values(array_unique(array_filter(array_map('intval', $groupIds), static fn (int $id): bool => $id > 0)));
+
+        try {
+            if ($groupIds === []) {
+                $this->pdo->prepare('DELETE FROM customer_group_members WHERE customer_id = :customer_id')
+                    ->execute(['customer_id' => $customerId]);
+
+                return;
+            }
+
+            $placeholders = implode(',', array_fill(0, count($groupIds), '?'));
+            $params = array_merge([$customerId], $groupIds);
+            $this->pdo->prepare(
+                'DELETE FROM customer_group_members WHERE customer_id = ? AND group_id NOT IN (' . $placeholders . ')'
+            )->execute($params);
+        } catch (\Throwable) {
+            return;
+        }
+
+        $this->addMembersToCustomer($customerId, $groupIds);
+    }
+
+    /** @param array<int, int> $groupIds */
+    private function addMembersToCustomer(int $customerId, array $groupIds): void
+    {
+        try {
+            $stmt = $this->pdo->prepare(
+                'INSERT IGNORE INTO customer_group_members (group_id, customer_id, added_at)
+                 VALUES (:group_id, :customer_id, :added_at)'
+            );
+            $now = \current_datetime();
+            foreach ($groupIds as $groupId) {
+                $stmt->execute(['group_id' => $groupId, 'customer_id' => $customerId, 'added_at' => $now]);
+            }
+        } catch (\Throwable) {
+        }
+    }
 }

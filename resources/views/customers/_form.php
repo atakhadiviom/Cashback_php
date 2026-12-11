@@ -111,6 +111,26 @@ if ($contractEndsRaw !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', \normalize_di
             <?php endif; ?>
         </div>
     </div>
+    <div class="col-12">
+        <label class="form-label">گروه مشتریان (نوع خدمت)</label>
+        <input type="hidden" name="groups_submitted" value="1">
+        <div class="d-flex flex-wrap gap-3">
+            <?php foreach (($allGroups ?? []) as $group): ?>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="group_ids[]" value="<?= e($group['id']) ?>" id="group-<?= e($group['id']) ?>"
+                        <?= in_array((int) $group['id'], array_map('intval', (array) ($customerGroups ?? [])), true) ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="group-<?= e($group['id']) ?>">
+                        <?= e((string) $group['name']) ?>
+                        <?php if (!empty($group['category'])): ?><span class="text-muted small">(<?= e((string) $group['category']) ?>)</span><?php endif; ?>
+                    </label>
+                </div>
+            <?php endforeach; ?>
+            <?php if (empty($allGroups)): ?>
+                <span class="text-muted small">گروهی تعریف نشده است — <a href="<?= e(url('/customers/groups')) ?>">ساخت گروه</a></span>
+            <?php endif; ?>
+        </div>
+        <div class="form-text">مشتری می‌تواند عضو چند گروه باشد؛ پیام هر گروه فقط برای اعضای همان گروه ارسال می‌شود.</div>
+    </div>
 </div>
 <div class="mt-4">
     <button class="btn btn-primary">ذخیره</button>

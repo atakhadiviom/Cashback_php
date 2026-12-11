@@ -38,7 +38,7 @@ Content-Type: application/json
 
 | متد | مسیر | توضیح |
 |---|---|---|
-| GET | `/api/v1/customers` | فهرست + فیلترها: `q`, `first_name`, `last_name`, `company`, `phone_number`, `national_code`, `tier_id`, `segment`, `tag_id` |
+| GET | `/api/v1/customers` | فهرست + فیلترها: `q`, `first_name`, `last_name`, `company`, `phone_number`, `national_code`, `tier_id`, `segment`, `tag_id`, `group_id` |
 | GET | `/api/v1/customers/by-phone?phone=09...` | پیدا کردن با موبایل (سازگار با نسخه قبلی) |
 | GET | `/api/v1/customers/{id}` | جزئیات + سطح + بخش + برچسب‌ها + آمار خرید |
 | POST | `/api/v1/customers` | ایجاد |
@@ -52,8 +52,11 @@ Content-Type: application/json
 ایجاد مشتری:
 
 ```json
-{"first_name":"علی","last_name":"احمدی","phone_number":"09123456789","birthday":"1370/01/01","company":"..."}
+{"first_name":"علی","last_name":"احمدی","phone_number":"09123456789","birthday":"1370/01/01","company":"...","group_ids":[1,2]}
 ```
+
+- `group_ids` (یا `group_id`) در ایجاد و ویرایش: عضویت مشتری در گروه‌های خدماتی را جایگزین می‌کند؛ اگر فرستاده نشود دست‌نخورده می‌ماند.
+- `tag_ids` هم در بدنهٔ ایجاد/ویرایش پذیرفته می‌شود.
 
 ## خریدها
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Api;
 
+use App\Repositories\CustomerGroupRepository;
 use App\Repositories\CustomerRepository;
 use App\Repositories\CustomerTagRepository;
 use App\Repositories\PurchaseRepository;
@@ -100,6 +101,7 @@ final class CustomersController extends ApiController
         }
 
         $customer = (new CustomerRepository())->find((int) $result['id']);
+        $this->syncGroups((int) $result['id'], $this->body());
         $this->ok(['customer' => $customer !== null ? $this->customerResource($customer) : ['id' => (int) $result['id']]], 201);
     }
 
@@ -136,7 +138,27 @@ final class CustomersController extends ApiController
         }
 
         $customer = (new CustomerRepository())->find($params['id']);
+        $this->syncGroups((int) $params['id'], $this->body());
         $this->ok(['customer' => $customer !== null ? $this->customerResource($customer) : null]);
+    }
+
+    /**
+     * Accepts {"group_ids": [1,2]} (or a single group_id) and replaces the customer's
+     * service groups; omitting the field leaves memberships untouched.
+     *
+     * @param array<string, mixed> $body
+     */
+    private function syncGroups(int $customerId, array $body): void
+    {
+        if ($customerId <= 0) {
+            return;
+        }
+        if (!array_key_exists('group_ids', $body) && !array_key_exists('group_id', $body)) {
+            return;
+        }
+        $ids = $body['group_ids'] ?? $body['group_id'];
+        $ids = is_array($ids) ? $ids : [$ids];
+        (new CustomerGroupRepository())->sync($customerId, array_map('intval', $ids));
     }
 
     public function destroy(array $params): void

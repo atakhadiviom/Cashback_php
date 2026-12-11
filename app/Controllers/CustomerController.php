@@ -38,11 +38,15 @@ final class CustomerController
 
     public function create(): void
     {
+        $preselectedGroup = (int) ($_GET['group_id'] ?? 0);
+
         View::render('customers/create', [
             'customer' => [],
             'errors' => [],
             'allTags' => (new \App\Repositories\CustomerTagRepository())->all(),
             'customerTags' => [],
+            'allGroups' => (new \App\Repositories\CustomerGroupRepository())->all(),
+            'customerGroups' => $preselectedGroup > 0 ? [$preselectedGroup] : [],
         ]);
     }
 
@@ -79,11 +83,14 @@ final class CustomerController
                 'customer' => $_POST,
                 'errors' => $result['errors'],
                 'allTags' => (new \App\Repositories\CustomerTagRepository())->all(),
-                'customerTags' => [],
+                'customerTags' => array_map('intval', (array) ($_POST['tag_ids'] ?? [])),
+                'allGroups' => (new \App\Repositories\CustomerGroupRepository())->all(),
+                'customerGroups' => array_map('intval', (array) ($_POST['group_ids'] ?? [])),
             ]);
             return;
         }
         $this->syncTags((int) $result['id']);
+        $this->syncGroups((int) $result['id']);
         Flash::set('success', 'مشتری با موفقیت ثبت شد.');
         \redirect('/customers/show?id=' . $result['id']);
     }
@@ -100,6 +107,8 @@ final class CustomerController
             'errors' => [],
             'allTags' => (new \App\Repositories\CustomerTagRepository())->all(),
             'customerTags' => array_map(static fn (array $tag): int => (int) $tag['id'], (new \App\Repositories\CustomerTagRepository())->forCustomer((int) $customer['id'])),
+            'allGroups' => (new \App\Repositories\CustomerGroupRepository())->all(),
+            'customerGroups' => (new \App\Repositories\CustomerGroupRepository())->groupIdsForCustomer((int) $customer['id']),
         ]);
     }
 
@@ -119,11 +128,14 @@ final class CustomerController
                 'customer' => array_merge($_POST, ['id' => $id]),
                 'errors' => $result['errors'],
                 'allTags' => $tagRepository->all(),
-                'customerTags' => array_map(static fn (array $tag): int => (int) $tag['id'], $tagRepository->forCustomer($id)),
+                'customerTags' => array_map('intval', (array) ($_POST['tag_ids'] ?? [])),
+                'allGroups' => (new \App\Repositories\CustomerGroupRepository())->all(),
+                'customerGroups' => array_map('intval', (array) ($_POST['group_ids'] ?? [])),
             ]);
             return;
         }
         $this->syncTags($id);
+        $this->syncGroups($id);
         Flash::set('success', 'اطلاعات مشتری ویرایش شد.');
         \redirect('/customers/show?id=' . $id);
     }
@@ -136,6 +148,16 @@ final class CustomerController
         }
         $tagIds = array_map('intval', (array) ($_POST['tag_ids'] ?? []));
         (new \App\Repositories\CustomerTagRepository())->sync($customerId, $tagIds);
+    }
+
+    /** Replace the customer's service groups when the form submitted the picker. */
+    private function syncGroups(int $customerId): void
+    {
+        if ($customerId <= 0 || (string) ($_POST['groups_submitted'] ?? '') !== '1') {
+            return;
+        }
+        $groupIds = array_map('intval', (array) ($_POST['group_ids'] ?? []));
+        (new \App\Repositories\CustomerGroupRepository())->sync($customerId, $groupIds);
     }
 
     public function show(): void
@@ -164,6 +186,7 @@ final class CustomerController
             'canVoid' => Auth::can('void_purchase'),
             'segment' => (new \App\Repositories\SegmentRepository())->forCustomer($id),
             'tags' => (new \App\Repositories\CustomerTagRepository())->forCustomer($id),
+            'groups' => (new \App\Repositories\CustomerGroupRepository())->forCustomer($id),
             'tierSpend' => $tierSpend,
             'nextTier' => (new TierRepository())->nextTier($tierSpend),
             'tierHistory' => (new \App\Repositories\TierHistoryRepository())->forCustomer($id, 10),

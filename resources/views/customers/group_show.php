@@ -97,6 +97,11 @@ $canSend = $canSend ?? false;
                         <button class="btn btn-sm btn-primary w-100">جستجو</button>
                     </div>
                 </form>
+                <div class="mt-2">
+                    <a class="btn btn-sm btn-outline-success" href="<?= e(url('/customers/create?group_id=' . (int) $group['id'])) ?>">
+                        <i class="bi bi-person-plus"></i> ثبت مشتری جدید در این گروه
+                    </a>
+                </div>
 
                 <?php if ($q !== ''): ?>
                     <div class="table-responsive mt-3">
