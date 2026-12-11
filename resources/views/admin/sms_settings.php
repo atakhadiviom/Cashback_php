@@ -1,7 +1,33 @@
 <?php use App\Core\Csrf; ?>
 <h1 class="h3 mb-4">تنظیمات پیامک ippanel</h1>
+
+<?php $smsOn = !empty($settings['sms_enabled']); ?>
+<div class="card mb-3 <?= $smsOn ? 'border-success' : 'border-danger' ?>">
+    <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="fs-5 fw-bold">فعال‌سازی کلی پیامک</span>
+                <span class="badge <?= $smsOn ? 'bg-success' : 'bg-danger' ?>"><?= $smsOn ? 'روشن' : 'خاموش' ?></span>
+            </div>
+            <div class="text-muted small">
+                کلید اصلی سیستم پیامک است: تا روشن نشود، <strong>هیچ</strong> پیامکی ارسال نمی‌شود — نه خرید، نه تولد، نه یادآوری‌ها و نه کمپین‌ها.
+                <?php if (!$smsOn): ?>
+                    <span class="text-danger">الان خاموش است.</span>
+                <?php endif; ?>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-sm btn-outline-primary" form="sms-settings-form">ذخیره</button>
+            <div class="form-check form-switch fs-4 m-0">
+                <input class="form-check-input" type="checkbox" role="switch" name="sms_enabled" id="sms_enabled" form="sms-settings-form" <?= $smsOn ? 'checked' : '' ?>>
+                <label class="form-check-label small" for="sms_enabled"><?= $smsOn ? 'روشن' : 'خاموش' ?></label>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="card"><div class="card-body">
-<form method="post" action="<?= e(url('/admin/sms-settings')) ?>">
+<form method="post" action="<?= e(url('/admin/sms-settings')) ?>" id="sms-settings-form">
     <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
     <div class="row g-3">
         <div class="col-md-6">
@@ -10,7 +36,8 @@
             <div class="form-text"><?= !empty($settings['api_token']) ? 'توکن ippanel در دیتابیس ذخیره شده است.' : 'هنوز توکنی در دیتابیس ذخیره نشده است.' ?></div>
         </div>
         <div class="col-md-6"><label class="form-label">شماره فرستنده</label><input class="form-control ltr" name="sender_number" value="<?= e($settings['sender_number'] ?? '') ?>" placeholder="مثلاً 3000..." autocomplete="off"></div>
-        <?php foreach (['sms_enabled'=>'فعال‌سازی کلی', 'purchase_sms_enabled'=>'پیامک خرید', 'birthday_sms_enabled'=>'پیامک تولد', 'wallet_reduction_sms_enabled'=>'پیامک کسر کیف پول', 'wallet_credit_sms_enabled'=>'پیامک شارژ کیف پول', 'welcome_sms_enabled'=>'پیامک خوشامد', 'service_sms_enabled'=>'پیامک ثبت سرویس', 'contract_renewal_sms_enabled'=>'پیامک تمدید قرارداد', 'due_date_sms_enabled'=>'پیامک ثبت سررسید', 'due_date_reminder_sms_enabled'=>'یادآوری سررسید', 'cashback_expiry_sms_enabled'=>'هشدار انقضای کش‌بک'] as $name=>$label): ?>
+        <div class="col-12"><hr class="my-1"><div class="fw-bold">رویدادهایی که پیامک می‌فرستند</div><div class="form-text">هر رویداد تیک خودش را دارد و فقط وقتی «فعال‌سازی کلی» روشن باشد کار می‌کند.</div></div>
+        <?php foreach (['purchase_sms_enabled'=>'پیامک خرید', 'birthday_sms_enabled'=>'پیامک تولد', 'wallet_reduction_sms_enabled'=>'پیامک کسر کیف پول', 'wallet_credit_sms_enabled'=>'پیامک شارژ کیف پول', 'welcome_sms_enabled'=>'پیامک خوشامد', 'service_sms_enabled'=>'پیامک ثبت سرویس', 'contract_renewal_sms_enabled'=>'پیامک تمدید قرارداد', 'due_date_sms_enabled'=>'پیامک ثبت سررسید', 'due_date_reminder_sms_enabled'=>'یادآوری سررسید', 'cashback_expiry_sms_enabled'=>'هشدار انقضای کش‌بک'] as $name=>$label): ?>
             <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="<?= e($name) ?>" name="<?= e($name) ?>" <?= !empty($settings[$name]) ? 'checked' : '' ?>><label class="form-check-label" for="<?= e($name) ?>"><?= e($label) ?></label></div></div>
         <?php endforeach; ?>
         <div class="col-12"><label class="form-label">قالب خرید</label><textarea class="form-control" name="purchase_template" rows="3"><?= e($settings['purchase_template'] ?? '') ?></textarea></div>
@@ -62,6 +89,6 @@
                 </div>
             </div>
         </div>
-        <div class="form-text mt-2">همهٔ رویدادها با کلید «فعال‌سازی کلی» بالا کار می‌کنند؛ اگر پیامک کلی خاموش باشد هیچ‌کدام ارسال نمی‌شوند.</div>
+        <div class="form-text mt-2">همهٔ رویدادها با کلید «فعال‌سازی کلی پیامک» در بالای همین صفحه کار می‌کنند؛ اگر آن کلید خاموش باشد هیچ‌کدام ارسال نمی‌شوند.</div>
     </div>
 </div>

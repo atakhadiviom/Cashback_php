@@ -200,7 +200,7 @@ $exampleWinback = Jalali::formatDate(date('Y-m-d', strtotime('-60 days')));
         <div class="card mb-3" id="g-sms">
             <div class="card-header bg-white fw-bold">۷) تنظیم پیامک‌ها</div>
             <div class="card-body">
-                <p class="mb-2">در <a href="<?= e(url('/admin/sms-settings')) ?>">تنظیمات پیامک</a>: توکن ippanel، شماره فرستنده، کلید «فعال‌سازی کلی» و تیک هر رویداد.</p>
+                <p class="mb-2">در <a href="<?= e(url('/admin/sms-settings')) ?>">تنظیمات پیامک</a>: توکن ippanel، شماره فرستنده، کلید «فعال‌سازی کلی پیامک» در بالای صفحه و تیک هر رویداد.</p>
                 <ul class="small mb-2">
                     <li>رویدادها: خرید، ابطال خرید، تولد، خوشامد، کسر کیف پول، شارژ کیف پول، ثبت سرویس، تمدید قرارداد، ثبت/یادآوری سررسید، انقضای کش‌بک.</li>
                     <li>تغییر سطح، یادآوری‌ها، کمپین و جشنواره در کارت «پیامک‌های باشگاه مشتریان» همان صفحه لینک شده‌اند.</li>
