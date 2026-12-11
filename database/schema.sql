@@ -85,6 +85,88 @@ CREATE TABLE customers (
   CONSTRAINT fk_customers_tier FOREIGN KEY (tier_id) REFERENCES customer_tiers(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE sms_settings (
+  id TINYINT UNSIGNED PRIMARY KEY,
+  api_token TEXT NULL,
+  sender_number VARCHAR(50) NULL,
+  sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  purchase_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  birthday_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  wallet_reduction_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  welcome_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  service_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  contract_renewal_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  due_date_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  due_date_reminder_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  cashback_expiry_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
+  purchase_template TEXT NOT NULL,
+  birthday_template TEXT NOT NULL,
+  wallet_reduction_template TEXT NOT NULL,
+  welcome_template TEXT NOT NULL,
+  otp_template TEXT NULL,
+  purchase_void_template TEXT NULL,
+  referral_template TEXT NULL,
+  service_template TEXT NULL,
+  contract_renewal_template TEXT NULL,
+  due_date_template TEXT NULL,
+  due_date_reminder_template TEXT NULL,
+  cashback_expiry_template TEXT NULL,
+  updated_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE sms_logs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  customer_id BIGINT UNSIGNED NULL,
+  phone_number VARCHAR(20) NOT NULL,
+  event_type VARCHAR(40) NOT NULL,
+  message TEXT NOT NULL,
+  provider VARCHAR(50) NOT NULL DEFAULT 'ippanel',
+  provider_response TEXT NULL,
+  status ENUM('pending','sent','failed') NOT NULL DEFAULT 'pending',
+  retry_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  next_retry_at DATETIME NULL,
+  sent_at DATETIME NULL,
+  created_at DATETIME NOT NULL,
+  INDEX idx_sms_logs_event (event_type),
+  INDEX idx_sms_logs_status (status),
+  INDEX idx_sms_logs_created_at (created_at),
+  CONSTRAINT fk_sms_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE promotions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  percent_bonus DECIMAL(5,2) NOT NULL DEFAULT 0,
+  fixed_bonus DECIMAL(15,2) NULL,
+  starts_at DATETIME NOT NULL,
+  ends_at DATETIME NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE purchases (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  amount DECIMAL(15,2) NOT NULL,
+  cashback_amount DECIMAL(15,2) NOT NULL,
+  cashback_percent_applied DECIMAL(5,2) NOT NULL DEFAULT 5.00,
+  status ENUM('active','voided') NOT NULL DEFAULT 'active',
+  invoice_ref VARCHAR(64) NULL,
+  void_reason VARCHAR(255) NULL,
+  promotion_id BIGINT UNSIGNED NULL,
+  idempotency_key VARCHAR(64) NULL,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL,
+  UNIQUE KEY uq_purchases_invoice_ref (invoice_ref),
+  UNIQUE KEY uq_purchases_idempotency (idempotency_key),
+  INDEX idx_purchases_customer_date (customer_id, created_at),
+  INDEX idx_purchases_created_at (created_at),
+  INDEX idx_purchases_status (status),
+  CONSTRAINT fk_purchases_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
+  CONSTRAINT fk_purchases_created_by FOREIGN KEY (created_by) REFERENCES users(id),
+  CONSTRAINT fk_purchases_promotion FOREIGN KEY (promotion_id) REFERENCES promotions(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE customer_followups (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   customer_id BIGINT UNSIGNED NOT NULL,
@@ -130,40 +212,6 @@ CREATE TABLE followup_reminders (
   CONSTRAINT fk_reminders_followup FOREIGN KEY (followup_id) REFERENCES customer_followups(id) ON DELETE CASCADE,
   CONSTRAINT fk_reminders_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
   CONSTRAINT fk_reminders_operator FOREIGN KEY (operator_id) REFERENCES users(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE promotions (
-  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(120) NOT NULL,
-  percent_bonus DECIMAL(5,2) NOT NULL DEFAULT 0,
-  fixed_bonus DECIMAL(15,2) NULL,
-  starts_at DATETIME NOT NULL,
-  ends_at DATETIME NOT NULL,
-  is_active TINYINT(1) NOT NULL DEFAULT 1,
-  created_at DATETIME NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE purchases (
-  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  customer_id BIGINT UNSIGNED NOT NULL,
-  amount DECIMAL(15,2) NOT NULL,
-  cashback_amount DECIMAL(15,2) NOT NULL,
-  cashback_percent_applied DECIMAL(5,2) NOT NULL DEFAULT 5.00,
-  status ENUM('active','voided') NOT NULL DEFAULT 'active',
-  invoice_ref VARCHAR(64) NULL,
-  void_reason VARCHAR(255) NULL,
-  promotion_id BIGINT UNSIGNED NULL,
-  idempotency_key VARCHAR(64) NULL,
-  created_by BIGINT UNSIGNED NOT NULL,
-  created_at DATETIME NOT NULL,
-  UNIQUE KEY uq_purchases_invoice_ref (invoice_ref),
-  UNIQUE KEY uq_purchases_idempotency (idempotency_key),
-  INDEX idx_purchases_customer_date (customer_id, created_at),
-  INDEX idx_purchases_created_at (created_at),
-  INDEX idx_purchases_status (status),
-  CONSTRAINT fk_purchases_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
-  CONSTRAINT fk_purchases_created_by FOREIGN KEY (created_by) REFERENCES users(id),
-  CONSTRAINT fk_purchases_promotion FOREIGN KEY (promotion_id) REFERENCES promotions(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE payment_due_dates (
@@ -254,55 +302,6 @@ CREATE TABLE cashback_settings (
   enabled_menus TEXT NULL,
   updated_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE sms_settings (
-  id TINYINT UNSIGNED PRIMARY KEY,
-  api_token TEXT NULL,
-  sender_number VARCHAR(50) NULL,
-  sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
-  purchase_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
-  birthday_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
-  wallet_reduction_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
-  welcome_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
-  service_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
-  contract_renewal_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
-  due_date_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
-  due_date_reminder_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
-  cashback_expiry_sms_enabled TINYINT(1) NOT NULL DEFAULT 0,
-  purchase_template TEXT NOT NULL,
-  birthday_template TEXT NOT NULL,
-  wallet_reduction_template TEXT NOT NULL,
-  welcome_template TEXT NOT NULL,
-  otp_template TEXT NULL,
-  purchase_void_template TEXT NULL,
-  referral_template TEXT NULL,
-  service_template TEXT NULL,
-  contract_renewal_template TEXT NULL,
-  due_date_template TEXT NULL,
-  due_date_reminder_template TEXT NULL,
-  cashback_expiry_template TEXT NULL,
-  updated_at DATETIME NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE sms_logs (
-  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  customer_id BIGINT UNSIGNED NULL,
-  phone_number VARCHAR(20) NOT NULL,
-  event_type ENUM('purchase','birthday','wallet_reduction','welcome','manual','otp','purchase_void','referral_bonus','service_confirmation','contract_renewal','due_date','due_date_reminder','cashback_expiry') NOT NULL,
-  message TEXT NOT NULL,
-  provider VARCHAR(50) NOT NULL DEFAULT 'ippanel',
-  provider_response TEXT NULL,
-  status ENUM('pending','sent','failed') NOT NULL DEFAULT 'pending',
-  retry_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
-  next_retry_at DATETIME NULL,
-  sent_at DATETIME NULL,
-  created_at DATETIME NOT NULL,
-  INDEX idx_sms_logs_event (event_type),
-  INDEX idx_sms_logs_status (status),
-  INDEX idx_sms_logs_created_at (created_at),
-  CONSTRAINT fk_sms_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE cashback_expiry_sms_history (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   customer_id BIGINT UNSIGNED NOT NULL,
@@ -477,9 +476,9 @@ INSERT INTO schema_migrations (version, applied_at) VALUES
   ('020_cashback_expiry_default_off.sql', NOW());
 
 INSERT INTO customer_tiers (id, name, min_lifetime_spend, max_lifetime_spend, cashback_percent, is_active, sort_order, created_at)
-VALUES (1, 'برنزی', 0, 50000000, 5.00, 1, 0, NOW()),
-       (2, 'نقره‌ای', 50000000, 150000000, 7.00, 1, 1, NOW()),
-       (3, 'طلایی', 150000000, NULL, 10.00, 1, 2, NOW());
+VALUES (1, 'Ø¨Ø±Ù†Ø²ÛŒ', 0, 50000000, 5.00, 1, 0, NOW()),
+       (2, 'Ù†Ù‚Ø±Ù‡â€ŒØ§ÛŒ', 50000000, 150000000, 7.00, 1, 1, NOW()),
+       (3, 'Ø·Ù„Ø§ÛŒÛŒ', 150000000, NULL, 10.00, 1, 2, NOW());
 
 INSERT INTO cashback_settings (
   id, cashback_percent, duplicate_purchase_window_minutes, cashback_expiry_months, cashback_expiry_warning_days,
@@ -496,26 +495,26 @@ INSERT INTO sms_settings (
   cashback_expiry_template, updated_at
 ) VALUES (
   1, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  'سلام {full_name}، خرید شما به مبلغ {purchase_amount} ثبت شد و مبلغ {cashback_amount} ریال کش‌بک به کیف پول شما اضافه شد. موجودی کیف پول: {wallet_balance} ریال',
-  '{full_name} عزیز، تولدتان مبارک! از طرف {company_name} برای شما آرزوی سلامتی و شادی داریم.',
-  'سلام {full_name}، مبلغ {purchase_amount} ریال از کیف پول شما کسر شد. موجودی جدید: {wallet_balance} ریال',
-  'سلام {full_name} عزیز، عضویت شما در {company_name} ثبت شد.',
-  'کد ورود به پرتال کش‌بک {company_name}: {otp_code}',
-  'سلام {full_name}، خرید شما به مبلغ {purchase_amount} ابطال شد و مبلغ {cashback_amount} ریال از کیف پول کسر شد.',
-  'سلام {full_name}، مبلغ {cashback_amount} ریال بابت معرفی مشتری جدید به کیف پول شما اضافه شد.',
-  'سلام {full_name}، سرویس {service_type} شما در تاریخ {service_date} ثبت شد. مبلغ پرداختی: {paid_amount} ریال.',
-  'سلام {full_name}، قرارداد شماره {contract_number} شما تا {contract_ends_at} معتبر است. برای تمدید با ما تماس بگیرید.',
-  'آقای/خانم {full_name}
-با سلام، سررسید پرداخت شما به مبلغ {due_amount} در تاریخ {due_date} می‌باشد. لطفاً در موعد مقرر نسبت به پرداخت اقدام فرمایید.
-با تشکر
+  'Ø³Ù„Ø§Ù… {full_name}ØŒ Ø®Ø±ÛŒØ¯ Ø´Ù…Ø§ Ø¨Ù‡ Ù…Ø¨Ù„Øº {purchase_amount} Ø«Ø¨Øª Ø´Ø¯ Ùˆ Ù…Ø¨Ù„Øº {cashback_amount} Ø±ÛŒØ§Ù„ Ú©Ø´â€ŒØ¨Ú© Ø¨Ù‡ Ú©ÛŒÙ Ù¾ÙˆÙ„ Ø´Ù…Ø§ Ø§Ø¶Ø§ÙÙ‡ Ø´Ø¯. Ù…ÙˆØ¬ÙˆØ¯ÛŒ Ú©ÛŒÙ Ù¾ÙˆÙ„: {wallet_balance} Ø±ÛŒØ§Ù„',
+  '{full_name} Ø¹Ø²ÛŒØ²ØŒ ØªÙˆÙ„Ø¯ØªØ§Ù† Ù…Ø¨Ø§Ø±Ú©! Ø§Ø² Ø·Ø±Ù {company_name} Ø¨Ø±Ø§ÛŒ Ø´Ù…Ø§ Ø¢Ø±Ø²ÙˆÛŒ Ø³Ù„Ø§Ù…ØªÛŒ Ùˆ Ø´Ø§Ø¯ÛŒ Ø¯Ø§Ø±ÛŒÙ….',
+  'Ø³Ù„Ø§Ù… {full_name}ØŒ Ù…Ø¨Ù„Øº {purchase_amount} Ø±ÛŒØ§Ù„ Ø§Ø² Ú©ÛŒÙ Ù¾ÙˆÙ„ Ø´Ù…Ø§ Ú©Ø³Ø± Ø´Ø¯. Ù…ÙˆØ¬ÙˆØ¯ÛŒ Ø¬Ø¯ÛŒØ¯: {wallet_balance} Ø±ÛŒØ§Ù„',
+  'Ø³Ù„Ø§Ù… {full_name} Ø¹Ø²ÛŒØ²ØŒ Ø¹Ø¶ÙˆÛŒØª Ø´Ù…Ø§ Ø¯Ø± {company_name} Ø«Ø¨Øª Ø´Ø¯.',
+  'Ú©Ø¯ ÙˆØ±ÙˆØ¯ Ø¨Ù‡ Ù¾Ø±ØªØ§Ù„ Ú©Ø´â€ŒØ¨Ú© {company_name}: {otp_code}',
+  'Ø³Ù„Ø§Ù… {full_name}ØŒ Ø®Ø±ÛŒØ¯ Ø´Ù…Ø§ Ø¨Ù‡ Ù…Ø¨Ù„Øº {purchase_amount} Ø§Ø¨Ø·Ø§Ù„ Ø´Ø¯ Ùˆ Ù…Ø¨Ù„Øº {cashback_amount} Ø±ÛŒØ§Ù„ Ø§Ø² Ú©ÛŒÙ Ù¾ÙˆÙ„ Ú©Ø³Ø± Ø´Ø¯.',
+  'Ø³Ù„Ø§Ù… {full_name}ØŒ Ù…Ø¨Ù„Øº {cashback_amount} Ø±ÛŒØ§Ù„ Ø¨Ø§Ø¨Øª Ù…Ø¹Ø±ÙÛŒ Ù…Ø´ØªØ±ÛŒ Ø¬Ø¯ÛŒØ¯ Ø¨Ù‡ Ú©ÛŒÙ Ù¾ÙˆÙ„ Ø´Ù…Ø§ Ø§Ø¶Ø§ÙÙ‡ Ø´Ø¯.',
+  'Ø³Ù„Ø§Ù… {full_name}ØŒ Ø³Ø±ÙˆÛŒØ³ {service_type} Ø´Ù…Ø§ Ø¯Ø± ØªØ§Ø±ÛŒØ® {service_date} Ø«Ø¨Øª Ø´Ø¯. Ù…Ø¨Ù„Øº Ù¾Ø±Ø¯Ø§Ø®ØªÛŒ: {paid_amount} Ø±ÛŒØ§Ù„.',
+  'Ø³Ù„Ø§Ù… {full_name}ØŒ Ù‚Ø±Ø§Ø±Ø¯Ø§Ø¯ Ø´Ù…Ø§Ø±Ù‡ {contract_number} Ø´Ù…Ø§ ØªØ§ {contract_ends_at} Ù…Ø¹ØªØ¨Ø± Ø§Ø³Øª. Ø¨Ø±Ø§ÛŒ ØªÙ…Ø¯ÛŒØ¯ Ø¨Ø§ Ù…Ø§ ØªÙ…Ø§Ø³ Ø¨Ú¯ÛŒØ±ÛŒØ¯.',
+  'Ø¢Ù‚Ø§ÛŒ/Ø®Ø§Ù†Ù… {full_name}
+Ø¨Ø§ Ø³Ù„Ø§Ù…ØŒ Ø³Ø±Ø±Ø³ÛŒØ¯ Ù¾Ø±Ø¯Ø§Ø®Øª Ø´Ù…Ø§ Ø¨Ù‡ Ù…Ø¨Ù„Øº {due_amount} Ø¯Ø± ØªØ§Ø±ÛŒØ® {due_date} Ù…ÛŒâ€ŒØ¨Ø§Ø´Ø¯. Ù„Ø·ÙØ§Ù‹ Ø¯Ø± Ù…ÙˆØ¹Ø¯ Ù…Ù‚Ø±Ø± Ù†Ø³Ø¨Øª Ø¨Ù‡ Ù¾Ø±Ø¯Ø§Ø®Øª Ø§Ù‚Ø¯Ø§Ù… ÙØ±Ù…Ø§ÛŒÛŒØ¯.
+Ø¨Ø§ ØªØ´Ú©Ø±
 {company_name}',
-  'آقای/خانم {full_name}
-یادآوری: سررسید پرداخت شما به مبلغ {due_amount} در تاریخ {due_date} می‌باشد. لطفاً در موعد مقرر نسبت به پرداخت اقدام فرمایید.
-با تشکر
+  'Ø¢Ù‚Ø§ÛŒ/Ø®Ø§Ù†Ù… {full_name}
+ÛŒØ§Ø¯Ø¢ÙˆØ±ÛŒ: Ø³Ø±Ø±Ø³ÛŒØ¯ Ù¾Ø±Ø¯Ø§Ø®Øª Ø´Ù…Ø§ Ø¨Ù‡ Ù…Ø¨Ù„Øº {due_amount} Ø¯Ø± ØªØ§Ø±ÛŒØ® {due_date} Ù…ÛŒâ€ŒØ¨Ø§Ø´Ø¯. Ù„Ø·ÙØ§Ù‹ Ø¯Ø± Ù…ÙˆØ¹Ø¯ Ù…Ù‚Ø±Ø± Ù†Ø³Ø¨Øª Ø¨Ù‡ Ù¾Ø±Ø¯Ø§Ø®Øª Ø§Ù‚Ø¯Ø§Ù… ÙØ±Ù…Ø§ÛŒÛŒØ¯.
+Ø¨Ø§ ØªØ´Ú©Ø±
 {company_name}',
-  'آقای/خانم {full_name}
-مبلغ {expiring_amount} ریال از کش‌بک شما در تاریخ {expiry_date} منقضی می‌شود. موجودی فعلی کیف پول: {wallet_balance} ریال. لطفاً پیش از این تاریخ از آن استفاده کنید.
-با تشکر
+  'Ø¢Ù‚Ø§ÛŒ/Ø®Ø§Ù†Ù… {full_name}
+Ù…Ø¨Ù„Øº {expiring_amount} Ø±ÛŒØ§Ù„ Ø§Ø² Ú©Ø´â€ŒØ¨Ú© Ø´Ù…Ø§ Ø¯Ø± ØªØ§Ø±ÛŒØ® {expiry_date} Ù…Ù†Ù‚Ø¶ÛŒ Ù…ÛŒâ€ŒØ´ÙˆØ¯. Ù…ÙˆØ¬ÙˆØ¯ÛŒ ÙØ¹Ù„ÛŒ Ú©ÛŒÙ Ù¾ÙˆÙ„: {wallet_balance} Ø±ÛŒØ§Ù„. Ù„Ø·ÙØ§Ù‹ Ù¾ÛŒØ´ Ø§Ø² Ø§ÛŒÙ† ØªØ§Ø±ÛŒØ® Ø§Ø² Ø¢Ù† Ø§Ø³ØªÙØ§Ø¯Ù‡ Ú©Ù†ÛŒØ¯.
+Ø¨Ø§ ØªØ´Ú©Ø±
 {company_name}',
   NOW()
 );
