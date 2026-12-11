@@ -5,6 +5,25 @@ Options -Indexes
     AddHandler application/x-httpd-ea-php84 .php
 </IfModule>
 
+# Source, config and tooling files sit next to index.php; never serve them raw.
+<FilesMatch "^(routes\.php|composer\.json|composer\.lock|phpunit\.xml|phpunit\.xml\.dist|README\.md|UPGRADE\.md|AGENTS\.md|CLAUDE\.md|VERSION|cashback_config\.php|cashback_installed\.lock)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+    Header always set X-Permitted-Cross-Domain-Policies "none"
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 

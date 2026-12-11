@@ -2,6 +2,11 @@
 
 یک برنامه PHP/MySQL برای مدیریت مشتریان، خریدها، کش‌بک، کیف پول، گزارش‌ها، پیامک ippanel و لاگ فعالیت‌ها. برنامه بدون Node.js و بدون نیاز به daemon اجرا می‌شود و برای shared hosting/cPanel طراحی شده است.
 
+## تغییرات نسخه ۱.۱.۳۹
+
+- **سخت‌سازی داکیومنت روت**: فایل‌های `routes.php`، `composer.json`، `phpunit.xml`، `README.md`، `UPGRADE.md`، `AGENTS.md`/`CLAUDE.md`، `VERSION`، `cashback_config.php` و `cashback_installed.lock` دیگر به‌صورت مستقیم سرو نمی‌شوند (قبلاً `routes.php` با خطای PHP و مسیر سرور پاسخ می‌داد).
+- **هدرهای امنیتی**: `X-Content-Type-Options: nosniff`، `X-Frame-Options: SAMEORIGIN`، `Referrer-Policy`، `Permissions-Policy` و `X-Permitted-Cross-Domain-Policies`.
+
 ## تغییرات نسخه ۱.۱.۳۸
 
 - **انتخاب گروه هنگام ثبت/ویرایش مشتری**: در فرم مشتری بخش «گروه مشتریان (نوع خدمت)» اضافه شد؛ چند گروه را می‌توان تیک زد.
