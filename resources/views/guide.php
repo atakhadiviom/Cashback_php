@@ -26,6 +26,7 @@ $exampleWinback = Jalali::formatDate(date('Y-m-d', strtotime('-60 days')));
                 <a class="list-group-item list-group-item-action" href="#g-start">۱) شروع سریع باشگاه</a>
                 <a class="list-group-item list-group-item-action" href="#g-levels">۲) سطح‌بندی خودکار</a>
                 <a class="list-group-item list-group-item-action" href="#g-rfm">۳) بخش‌بندی RFM</a>
+                <a class="list-group-item list-group-item-action" href="#g-groups">۳-۲) گروه‌های مشتریان (کافه، آرایشگاه، ماساژ…)</a>
                 <a class="list-group-item list-group-item-action" href="#g-reminders">۴) یادآوری زمان‌بندی‌شده</a>
                 <a class="list-group-item list-group-item-action" href="#g-scheduled">۴-۲) کمپین زمان‌بندی‌شده (یادآوری یا کد تخفیف)</a>
                 <a class="list-group-item list-group-item-action" href="#g-campaign">۵) کمپین گروهی</a>
@@ -80,6 +81,35 @@ $exampleWinback = Jalali::formatDate(date('Y-m-d', strtotime('-60 days')));
                     نتیجه: R5 F4 M3 → بخش «وفادار». اگر همین مشتری ۲۰۰ روز خرید نکند: R1 F4 M3 → «در خطر».
                 </div>
                 <p class="mb-0 small">آستانه‌ها در <a href="<?= e(url('/admin/club')) ?>">تنظیمات باشگاه</a> است؛ دکمهٔ «پیشنهاد از داده» آن‌ها را از صدک‌های واقعی پر می‌کند. مشتریان هر بخش با یک کلیک در فهرست مشتریان فیلتر می‌شوند.</p>
+            </div>
+        </div>
+
+        <div class="card mb-3" id="g-groups">
+            <div class="card-header bg-white fw-bold">۳-۲) گروه‌های مشتریان بر اساس نوع خدمت</div>
+            <div class="card-body">
+                <p class="mb-2">مسیر: <strong>مشتریان ← گروه‌های مشتریان</strong> (<a href="<?= e(url('/customers/groups')) ?>">/customers/groups</a>).
+                    اینجا مشتریان را بر اساس نوع خدمتی که می‌گیرند دسته‌بندی می‌کنی و هر گروه اعضای خودش را دارد.</p>
+                <ol class="small mb-2">
+                    <li>«گروه جدید» را پر کن: نام «مشتریان کافه» و نوع خدمت «کافه» (هر نام دلخواهی می‌توانی بنویسی).</li>
+                    <li>روی «اعضا و پیام» بزن؛ با نام یا موبایل جستجو کن و «افزودن» یا «افزودن همهٔ نتیجهٔ این جستجو» را بزن.</li>
+                    <li>در همان صفحه، کارت «پیام به این گروه»: متن (و کد تخفیف) را بنویس و بفرست — فقط اعضای همان گروه پیام می‌گیرند.</li>
+                    <li>برای ارسال در تاریخ و ساعت مشخص، از <a href="<?= e(url('/admin/club-campaigns')) ?>">کمپین زمان‌بندی‌شده</a> فیلد «گروه مشتریان» را انتخاب کن.</li>
+                </ol>
+                <div class="table-responsive mb-2">
+                    <table class="table table-sm small">
+                        <thead><tr><th>گروه</th><th>نوع خدمت</th><th>پیام نمونه</th></tr></thead>
+                        <tbody>
+                            <tr><td>مشتریان کافه</td><td>کافه</td><td>{full_name} عزیز، کد CAFE10 برای سفارش این هفته شما فعال شد.</td></tr>
+                            <tr><td>مشتریان آرایشگاه</td><td>آرایشگاه</td><td>{full_name} عزیز، نوبت بعدی شما را برای پنجشنبه ساعت ۱۶:۰۰ رزرو کنیم؟</td></tr>
+                            <tr><td>مشتریان ماساژ</td><td>ماساژ</td><td>{full_name} عزیز، این ماه یک جلسه ماساژ هدیهٔ باشگاه شماست.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <ul class="small mb-0">
+                    <li>هر مشتری می‌تواند عضو چند گروه باشد (مثلاً هم کافه و هم ماساژ)؛ عضویت تکراری ثبت نمی‌شود.</li>
+                    <li>با حذف گروه، عضویت‌های همان گروه هم پاک می‌شوند ولی خود مشتری‌ها دست‌نخورده می‌مانند.</li>
+                    <li>از طریق API: <code class="ltr">/api/v1/club/groups</code> و <code class="ltr">POST /api/v1/club/groups/{id}/members</code>.</li>
+                </ul>
             </div>
         </div>
 

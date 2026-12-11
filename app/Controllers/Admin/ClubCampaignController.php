@@ -8,6 +8,7 @@ use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\View;
 use App\Repositories\ClubCampaignRepository;
+use App\Repositories\CustomerGroupRepository;
 use App\Repositories\CustomerTagRepository;
 use App\Repositories\SegmentRepository;
 use App\Repositories\TierRepository;
@@ -26,6 +27,7 @@ final class ClubCampaignController
             'segments' => (new SegmentRepository())->catalog(),
             'tiers' => (new TierRepository())->all(),
             'tags' => (new CustomerTagRepository())->all(),
+            'groups' => (new CustomerGroupRepository())->all(),
             'placeholders' => [
                 '{full_name}', '{first_name}', '{discount_code}', '{campaign_title}',
                 '{date}', '{wallet_balance}', '{tier_name}', '{company_name}',

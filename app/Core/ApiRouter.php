@@ -78,6 +78,15 @@ final class ApiRouter
         ['PATCH', '/api/v1/club/campaigns/{id}', [\App\Controllers\Api\ClubCampaignsController::class, 'update']],
         ['DELETE', '/api/v1/club/campaigns/{id}', [\App\Controllers\Api\ClubCampaignsController::class, 'destroy']],
         ['POST', '/api/v1/club/campaigns/{id}/send', [\App\Controllers\Api\ClubCampaignsController::class, 'send']],
+
+        ['GET', '/api/v1/club/groups', [\App\Controllers\Api\GroupsController::class, 'index']],
+        ['POST', '/api/v1/club/groups', [\App\Controllers\Api\GroupsController::class, 'create']],
+        ['GET', '/api/v1/club/groups/{id}', [\App\Controllers\Api\GroupsController::class, 'show']],
+        ['PUT', '/api/v1/club/groups/{id}', [\App\Controllers\Api\GroupsController::class, 'update']],
+        ['PATCH', '/api/v1/club/groups/{id}', [\App\Controllers\Api\GroupsController::class, 'update']],
+        ['DELETE', '/api/v1/club/groups/{id}', [\App\Controllers\Api\GroupsController::class, 'destroy']],
+        ['POST', '/api/v1/club/groups/{id}/members', [\App\Controllers\Api\GroupsController::class, 'addMembers']],
+        ['DELETE', '/api/v1/club/groups/{id}/members/{customer_id}', [\App\Controllers\Api\GroupsController::class, 'removeMember']],
     ];
 
     public function dispatch(string $method, string $path): void

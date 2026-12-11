@@ -179,7 +179,7 @@ final class ClubCampaignService
     public function filtersFromInput(array $input): array
     {
         $filters = [];
-        foreach (['tier_id', 'segment', 'tag_id', 'birthday_month', 'q'] as $key) {
+        foreach (['tier_id', 'segment', 'tag_id', 'group_id', 'birthday_month', 'q'] as $key) {
             $value = trim((string) ($input[$key] ?? ''));
             if ($value !== '') {
                 $filters[$key] = $value;

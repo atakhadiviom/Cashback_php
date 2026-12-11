@@ -9,6 +9,7 @@ $statuses = $statuses ?? [];
 $segments = $segments ?? [];
 $tiers = $tiers ?? [];
 $tags = $tags ?? [];
+$groups = $groups ?? [];
 $placeholders = $placeholders ?? [];
 
 $statusColors = [
@@ -90,6 +91,15 @@ $statusColors = [
                     <option value="">همه برچسب‌ها</option>
                     <?php foreach ($tags as $tag): ?>
                         <option value="<?= e($tag['id']) ?>"><?= e((string) $tag['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small mb-0">گروه مشتریان</label>
+                <select class="form-select form-select-sm" name="group_id">
+                    <option value="">همه گروه‌ها</option>
+                    <?php foreach ($groups as $group): ?>
+                        <option value="<?= e($group['id']) ?>"><?= e((string) $group['name']) ?><?= $group['category'] ? ' — ' . e((string) $group['category']) : '' ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>

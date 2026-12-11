@@ -43,6 +43,7 @@ $mainNavItems = [
     ['/customers', 'مشتریان', 'bi-people', null, 'customers'],
     ['/customers/create', 'افزودن مشتری', 'bi-person-plus', null, 'add_customer'],
     ['/customers/tags', 'برچسب‌های مشتری', 'bi-tags', null, 'customers'],
+    ['/customers/groups', 'گروه‌های مشتریان', 'bi-collection', null, 'customers'],
     ['/club', 'باشگاه مشتریان', 'bi-stars', null, 'reports'],
     ['/club/segments', 'بخش‌بندی مشتریان', 'bi-diagram-3', null, 'customers'],
     ['/contract-renewals', 'تمدید قراردادها', 'bi-arrow-repeat', null, 'contract_renewals'],

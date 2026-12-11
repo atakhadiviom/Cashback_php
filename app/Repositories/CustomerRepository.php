@@ -261,6 +261,10 @@ final class CustomerRepository
             $where[] = 'EXISTS (SELECT 1 FROM customer_tag_assignments ta WHERE ta.customer_id = c.id AND ta.tag_id = :tag_id)';
             $params['tag_id'] = (int) $filters['tag_id'];
         }
+        if (($filters['group_id'] ?? '') !== '') {
+            $where[] = 'EXISTS (SELECT 1 FROM customer_group_members gm WHERE gm.customer_id = c.id AND gm.group_id = :group_id)';
+            $params['group_id'] = (int) $filters['group_id'];
+        }
         DataAccessControl::applyOwnerScope($where, $params, 'c.created_by');
         return [$where, $params];
     }
