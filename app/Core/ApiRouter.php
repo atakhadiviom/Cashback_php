@@ -99,15 +99,25 @@ final class ApiRouter
         }
 
         $apiKey = (string) ($_SERVER['HTTP_X_API_KEY'] ?? '');
+        if ($apiKey === '') {
+            $this->write(['ok' => false, 'error' => 'کلید API ارسال نشده است. هدر X-API-Key: PREFIX.SECRET را اضافه کنید.'], 401);
+            return;
+        }
+
         $keyRow = (new \App\Services\ApiAuthService())->authenticate($apiKey);
         if ($keyRow === null) {
-            $this->write(['ok' => false, 'error' => 'Unauthorized'], 401);
+            $this->write(['ok' => false, 'error' => 'کلید API معتبر نیست یا غیرفعال شده است.'], 401);
             return;
         }
 
         $needed = $method === 'GET' ? 'read' : 'write';
         if (!$this->keyAllows($keyRow, $needed)) {
-            $this->write(['ok' => false, 'error' => 'این کلید دسترسی ' . $needed . ' ندارد.'], 403);
+            $this->write([
+                'ok' => false,
+                'error' => 'این کلید دسترسی ' . $needed . ' ندارد.',
+                'scopes' => (string) ($keyRow['scopes'] ?? ''),
+                'hint' => 'در «مدیریت ← کلید API» تیک «' . ($needed === 'write' ? 'نوشتن' : 'خواندن') . '» را برای این کلید فعال کنید.',
+            ], 403);
             return;
         }
 

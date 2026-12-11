@@ -143,7 +143,16 @@
         <?php endif; ?>
     </div>
 
-    <?php if (!$cpanelEnabled || empty($cpanelStatus['ok'])): ?>
+    <?php if (!empty($cronHealthy)): ?>
+    <div class="card-body border-top bg-light">
+        <div class="alert alert-success mb-0">
+            <strong>کرون فعال است.</strong>
+            آخرین اجرای ثبت‌شده: <span class="ltr"><?= e((string) ($cronLastRun ?? '')) ?></span>
+            — برای مدیریت خودکار از طریق cPanel می‌توانی
+            <a href="<?= e(url('/admin/cpanel-settings')) ?>">API سی‌پنل</a> را تنظیم کنی، ولی برای اجرای تسک‌ها لازم نیست.
+        </div>
+    </div>
+    <?php elseif (!$cpanelEnabled || empty($cpanelStatus['ok'])): ?>
     <div class="card-body border-top bg-light">
         <div class="alert alert-warning mb-0">
             <strong>هشدار:</strong> کرون‌جاب‌های خودکار در cPanel تنظیم نشده‌اند.

@@ -46,12 +46,29 @@ final class SystemStatusController
         $cpanel = new CpanelCronService();
         $cpanelStatus = $cpanel->isEnabled() ? $cpanel->listCrons() : ['ok' => false, 'message' => 'cPanel API disabled', 'crons' => []];
         $schemaHealth = new SchemaHealthService();
+        $cronChecks = $this->cronChecks($cronState, $smsSettings);
+
+        // A host cron can exist without the cPanel API (token not allowed on every
+        // host): when tasks keep running, the scheduler is healthy regardless.
+        $cronHealthy = false;
+        $cronLastRun = '';
+        foreach ($cronChecks as $check) {
+            $lastRun = (string) ($check['last_run'] ?? '');
+            if ($lastRun !== '' && $lastRun !== 'هرگز' && empty($check['due'])) {
+                $cronHealthy = true;
+                if ($lastRun > $cronLastRun) {
+                    $cronLastRun = $lastRun;
+                }
+            }
+        }
 
         View::render('admin/system_status', [
             'healthChecks' => $this->healthChecks($storagePath),
             'schemaChecks' => $schemaHealth->checks(),
             'schemaMissing' => $schemaHealth->hasMissingTables(),
-            'cronChecks' => $this->cronChecks($cronState, $smsSettings),
+            'cronChecks' => $cronChecks,
+            'cronHealthy' => $cronHealthy,
+            'cronLastRun' => $cronLastRun,
             'cronWebUrl' => $webToken !== '' ? \url('/internal/cron?task=all&token=' . rawurlencode($webToken)) : '',
             'cronStatePath' => $storagePath . '/cron_state.json',
             'phpVersion' => PHP_VERSION,

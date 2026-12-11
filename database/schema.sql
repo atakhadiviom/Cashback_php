@@ -302,6 +302,7 @@ CREATE TABLE cashback_settings (
   enabled_menus TEXT NULL,
   updated_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE cashback_expiry_sms_history (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   customer_id BIGINT UNSIGNED NOT NULL,
@@ -476,9 +477,9 @@ INSERT INTO schema_migrations (version, applied_at) VALUES
   ('020_cashback_expiry_default_off.sql', NOW());
 
 INSERT INTO customer_tiers (id, name, min_lifetime_spend, max_lifetime_spend, cashback_percent, is_active, sort_order, created_at)
-VALUES (1, 'Ø¨Ø±Ù†Ø²ÛŒ', 0, 50000000, 5.00, 1, 0, NOW()),
-       (2, 'Ù†Ù‚Ø±Ù‡â€ŒØ§ÛŒ', 50000000, 150000000, 7.00, 1, 1, NOW()),
-       (3, 'Ø·Ù„Ø§ÛŒÛŒ', 150000000, NULL, 10.00, 1, 2, NOW());
+VALUES (1, 'برنزی', 0, 50000000, 5.00, 1, 0, NOW()),
+       (2, 'نقره‌ای', 50000000, 150000000, 7.00, 1, 1, NOW()),
+       (3, 'طلایی', 150000000, NULL, 10.00, 1, 2, NOW());
 
 INSERT INTO cashback_settings (
   id, cashback_percent, duplicate_purchase_window_minutes, cashback_expiry_months, cashback_expiry_warning_days,
@@ -495,26 +496,26 @@ INSERT INTO sms_settings (
   cashback_expiry_template, updated_at
 ) VALUES (
   1, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  'Ø³Ù„Ø§Ù… {full_name}ØŒ Ø®Ø±ÛŒØ¯ Ø´Ù…Ø§ Ø¨Ù‡ Ù…Ø¨Ù„Øº {purchase_amount} Ø«Ø¨Øª Ø´Ø¯ Ùˆ Ù…Ø¨Ù„Øº {cashback_amount} Ø±ÛŒØ§Ù„ Ú©Ø´â€ŒØ¨Ú© Ø¨Ù‡ Ú©ÛŒÙ Ù¾ÙˆÙ„ Ø´Ù…Ø§ Ø§Ø¶Ø§ÙÙ‡ Ø´Ø¯. Ù…ÙˆØ¬ÙˆØ¯ÛŒ Ú©ÛŒÙ Ù¾ÙˆÙ„: {wallet_balance} Ø±ÛŒØ§Ù„',
-  '{full_name} Ø¹Ø²ÛŒØ²ØŒ ØªÙˆÙ„Ø¯ØªØ§Ù† Ù…Ø¨Ø§Ø±Ú©! Ø§Ø² Ø·Ø±Ù {company_name} Ø¨Ø±Ø§ÛŒ Ø´Ù…Ø§ Ø¢Ø±Ø²ÙˆÛŒ Ø³Ù„Ø§Ù…ØªÛŒ Ùˆ Ø´Ø§Ø¯ÛŒ Ø¯Ø§Ø±ÛŒÙ….',
-  'Ø³Ù„Ø§Ù… {full_name}ØŒ Ù…Ø¨Ù„Øº {purchase_amount} Ø±ÛŒØ§Ù„ Ø§Ø² Ú©ÛŒÙ Ù¾ÙˆÙ„ Ø´Ù…Ø§ Ú©Ø³Ø± Ø´Ø¯. Ù…ÙˆØ¬ÙˆØ¯ÛŒ Ø¬Ø¯ÛŒØ¯: {wallet_balance} Ø±ÛŒØ§Ù„',
-  'Ø³Ù„Ø§Ù… {full_name} Ø¹Ø²ÛŒØ²ØŒ Ø¹Ø¶ÙˆÛŒØª Ø´Ù…Ø§ Ø¯Ø± {company_name} Ø«Ø¨Øª Ø´Ø¯.',
-  'Ú©Ø¯ ÙˆØ±ÙˆØ¯ Ø¨Ù‡ Ù¾Ø±ØªØ§Ù„ Ú©Ø´â€ŒØ¨Ú© {company_name}: {otp_code}',
-  'Ø³Ù„Ø§Ù… {full_name}ØŒ Ø®Ø±ÛŒØ¯ Ø´Ù…Ø§ Ø¨Ù‡ Ù…Ø¨Ù„Øº {purchase_amount} Ø§Ø¨Ø·Ø§Ù„ Ø´Ø¯ Ùˆ Ù…Ø¨Ù„Øº {cashback_amount} Ø±ÛŒØ§Ù„ Ø§Ø² Ú©ÛŒÙ Ù¾ÙˆÙ„ Ú©Ø³Ø± Ø´Ø¯.',
-  'Ø³Ù„Ø§Ù… {full_name}ØŒ Ù…Ø¨Ù„Øº {cashback_amount} Ø±ÛŒØ§Ù„ Ø¨Ø§Ø¨Øª Ù…Ø¹Ø±ÙÛŒ Ù…Ø´ØªØ±ÛŒ Ø¬Ø¯ÛŒØ¯ Ø¨Ù‡ Ú©ÛŒÙ Ù¾ÙˆÙ„ Ø´Ù…Ø§ Ø§Ø¶Ø§ÙÙ‡ Ø´Ø¯.',
-  'Ø³Ù„Ø§Ù… {full_name}ØŒ Ø³Ø±ÙˆÛŒØ³ {service_type} Ø´Ù…Ø§ Ø¯Ø± ØªØ§Ø±ÛŒØ® {service_date} Ø«Ø¨Øª Ø´Ø¯. Ù…Ø¨Ù„Øº Ù¾Ø±Ø¯Ø§Ø®ØªÛŒ: {paid_amount} Ø±ÛŒØ§Ù„.',
-  'Ø³Ù„Ø§Ù… {full_name}ØŒ Ù‚Ø±Ø§Ø±Ø¯Ø§Ø¯ Ø´Ù…Ø§Ø±Ù‡ {contract_number} Ø´Ù…Ø§ ØªØ§ {contract_ends_at} Ù…Ø¹ØªØ¨Ø± Ø§Ø³Øª. Ø¨Ø±Ø§ÛŒ ØªÙ…Ø¯ÛŒØ¯ Ø¨Ø§ Ù…Ø§ ØªÙ…Ø§Ø³ Ø¨Ú¯ÛŒØ±ÛŒØ¯.',
-  'Ø¢Ù‚Ø§ÛŒ/Ø®Ø§Ù†Ù… {full_name}
-Ø¨Ø§ Ø³Ù„Ø§Ù…ØŒ Ø³Ø±Ø±Ø³ÛŒØ¯ Ù¾Ø±Ø¯Ø§Ø®Øª Ø´Ù…Ø§ Ø¨Ù‡ Ù…Ø¨Ù„Øº {due_amount} Ø¯Ø± ØªØ§Ø±ÛŒØ® {due_date} Ù…ÛŒâ€ŒØ¨Ø§Ø´Ø¯. Ù„Ø·ÙØ§Ù‹ Ø¯Ø± Ù…ÙˆØ¹Ø¯ Ù…Ù‚Ø±Ø± Ù†Ø³Ø¨Øª Ø¨Ù‡ Ù¾Ø±Ø¯Ø§Ø®Øª Ø§Ù‚Ø¯Ø§Ù… ÙØ±Ù…Ø§ÛŒÛŒØ¯.
-Ø¨Ø§ ØªØ´Ú©Ø±
+  'سلام {full_name}، خرید شما به مبلغ {purchase_amount} ثبت شد و مبلغ {cashback_amount} ریال کش‌بک به کیف پول شما اضافه شد. موجودی کیف پول: {wallet_balance} ریال',
+  '{full_name} عزیز، تولدتان مبارک! از طرف {company_name} برای شما آرزوی سلامتی و شادی داریم.',
+  'سلام {full_name}، مبلغ {purchase_amount} ریال از کیف پول شما کسر شد. موجودی جدید: {wallet_balance} ریال',
+  'سلام {full_name} عزیز، عضویت شما در {company_name} ثبت شد.',
+  'کد ورود به پرتال کش‌بک {company_name}: {otp_code}',
+  'سلام {full_name}، خرید شما به مبلغ {purchase_amount} ابطال شد و مبلغ {cashback_amount} ریال از کیف پول کسر شد.',
+  'سلام {full_name}، مبلغ {cashback_amount} ریال بابت معرفی مشتری جدید به کیف پول شما اضافه شد.',
+  'سلام {full_name}، سرویس {service_type} شما در تاریخ {service_date} ثبت شد. مبلغ پرداختی: {paid_amount} ریال.',
+  'سلام {full_name}، قرارداد شماره {contract_number} شما تا {contract_ends_at} معتبر است. برای تمدید با ما تماس بگیرید.',
+  'آقای/خانم {full_name}
+با سلام، سررسید پرداخت شما به مبلغ {due_amount} در تاریخ {due_date} می‌باشد. لطفاً در موعد مقرر نسبت به پرداخت اقدام فرمایید.
+با تشکر
 {company_name}',
-  'Ø¢Ù‚Ø§ÛŒ/Ø®Ø§Ù†Ù… {full_name}
-ÛŒØ§Ø¯Ø¢ÙˆØ±ÛŒ: Ø³Ø±Ø±Ø³ÛŒØ¯ Ù¾Ø±Ø¯Ø§Ø®Øª Ø´Ù…Ø§ Ø¨Ù‡ Ù…Ø¨Ù„Øº {due_amount} Ø¯Ø± ØªØ§Ø±ÛŒØ® {due_date} Ù…ÛŒâ€ŒØ¨Ø§Ø´Ø¯. Ù„Ø·ÙØ§Ù‹ Ø¯Ø± Ù…ÙˆØ¹Ø¯ Ù…Ù‚Ø±Ø± Ù†Ø³Ø¨Øª Ø¨Ù‡ Ù¾Ø±Ø¯Ø§Ø®Øª Ø§Ù‚Ø¯Ø§Ù… ÙØ±Ù…Ø§ÛŒÛŒØ¯.
-Ø¨Ø§ ØªØ´Ú©Ø±
+  'آقای/خانم {full_name}
+یادآوری: سررسید پرداخت شما به مبلغ {due_amount} در تاریخ {due_date} می‌باشد. لطفاً در موعد مقرر نسبت به پرداخت اقدام فرمایید.
+با تشکر
 {company_name}',
-  'Ø¢Ù‚Ø§ÛŒ/Ø®Ø§Ù†Ù… {full_name}
-Ù…Ø¨Ù„Øº {expiring_amount} Ø±ÛŒØ§Ù„ Ø§Ø² Ú©Ø´â€ŒØ¨Ú© Ø´Ù…Ø§ Ø¯Ø± ØªØ§Ø±ÛŒØ® {expiry_date} Ù…Ù†Ù‚Ø¶ÛŒ Ù…ÛŒâ€ŒØ´ÙˆØ¯. Ù…ÙˆØ¬ÙˆØ¯ÛŒ ÙØ¹Ù„ÛŒ Ú©ÛŒÙ Ù¾ÙˆÙ„: {wallet_balance} Ø±ÛŒØ§Ù„. Ù„Ø·ÙØ§Ù‹ Ù¾ÛŒØ´ Ø§Ø² Ø§ÛŒÙ† ØªØ§Ø±ÛŒØ® Ø§Ø² Ø¢Ù† Ø§Ø³ØªÙØ§Ø¯Ù‡ Ú©Ù†ÛŒØ¯.
-Ø¨Ø§ ØªØ´Ú©Ø±
+  'آقای/خانم {full_name}
+مبلغ {expiring_amount} ریال از کش‌بک شما در تاریخ {expiry_date} منقضی می‌شود. موجودی فعلی کیف پول: {wallet_balance} ریال. لطفاً پیش از این تاریخ از آن استفاده کنید.
+با تشکر
 {company_name}',
   NOW()
 );
