@@ -6,6 +6,7 @@
     <div class="d-flex gap-2 flex-wrap">
         <a class="btn btn-primary" href="<?= e(url('/customers/create')) ?>"><i class="bi bi-person-plus"></i> افزودن مشتری</a>
         <a class="btn btn-outline-primary" href="<?= e(url('/purchases/create')) ?>"><i class="bi bi-receipt"></i> ثبت خرید</a>
+        <a class="btn btn-outline-secondary" href="<?= e(url('/guide')) ?>"><i class="bi bi-mortarboard"></i> آموزش و مثال‌ها</a>
     </div>
 </div>
 <div class="row g-3">

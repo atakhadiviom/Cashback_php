@@ -80,8 +80,9 @@ if (Auth::isAdmin()) {
 }
 
 $canSeeNavItem = static fn (array $item): bool => $item[3] === null || Auth::can($item[3]);
+// Items without a menu key (guide, ...) are never hidden by the menu settings.
 $mainNavItems = array_values(array_filter($mainNavItems, function ($item) use ($canSeeNavItem, $menuEnabled) {
-    return $canSeeNavItem($item) && $menuEnabled($item[4] ?? '');
+    return $canSeeNavItem($item) && (($item[4] ?? null) === null || $menuEnabled((string) $item[4]));
 }));
 $adminNavItems = array_values(array_filter($adminNavItems, $canSeeNavItem));
 ?>
