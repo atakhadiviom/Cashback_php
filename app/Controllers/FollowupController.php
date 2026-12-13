@@ -50,7 +50,10 @@ final class FollowupController
             Flash::set('danger', 'پیگیری یافت نشد.');
             \redirect('/followups');
         }
-        View::render('followups/edit', $this->formData($followup, []));
+        View::render('followups/edit', $this->formData($followup, []) + [
+            'notes' => (new \App\Repositories\FollowupManagerNoteRepository())->forFollowup((int) $followup['id']),
+            'canWriteNotes' => FollowupNoteController::canWrite(),
+        ]);
     }
 
     public function update(): void
@@ -74,9 +77,18 @@ final class FollowupController
             Flash::set('danger', 'پیگیری یافت نشد.');
             \redirect('/followups');
         }
+
+        $noteRepository = new \App\Repositories\FollowupManagerNoteRepository();
+        $userId = (int) (\App\Core\Auth::id() ?? 0);
+        if ($userId > 0) {
+            $noteRepository->markSeenForFollowup((int) $followup['id'], $userId);
+        }
+
         View::render('followups/show', [
             'followup' => $followup,
             'statuses' => FollowupService::salesStatusOptions(),
+            'notes' => $noteRepository->forFollowup((int) $followup['id']),
+            'canWriteNotes' => FollowupNoteController::canWrite(),
         ]);
     }
 

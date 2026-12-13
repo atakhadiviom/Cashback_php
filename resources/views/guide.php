@@ -30,6 +30,7 @@ $exampleWinback = Jalali::formatDate(date('Y-m-d', strtotime('-60 days')));
                 <a class="list-group-item list-group-item-action" href="#g-reminders">۴) یادآوری زمان‌بندی‌شده</a>
                 <a class="list-group-item list-group-item-action" href="#g-scheduled">۴-۲) کمپین زمان‌بندی‌شده (یادآوری یا کد تخفیف)</a>
                 <a class="list-group-item list-group-item-action" href="#g-campaign">۵) کمپین گروهی</a>
+                <a class="list-group-item list-group-item-action" href="#g-manager-notes">۵-۲) یادداشت مدیر روی پیگیری فروش</a>
                 <a class="list-group-item list-group-item-action" href="#g-festival">۶) جشنواره و تخفیف ویژه</a>
                 <a class="list-group-item list-group-item-action" href="#g-sms">۷) تنظیم پیامک‌ها</a>
                 <a class="list-group-item list-group-item-action" href="#g-api">۸) API با مثال</a>
@@ -169,6 +170,23 @@ $exampleWinback = Jalali::formatDate(date('Y-m-d', strtotime('-60 days')));
                     <li>هر مشتری در هر دوره فقط یک‌بار پیام می‌گیرد (کلید یکتا برای جلوگیری از ارسال تکراری).</li>
                     <li>در متن می‌توانی از <code>{discount_code}</code>، <code>{full_name}</code>، <code>{date}</code>، <code>{company_name}</code> استفاده کنی.</li>
                 </ul>
+            </div>
+        </div>
+
+        <div class="card mb-3" id="g-manager-notes">
+            <div class="card-header bg-white fw-bold">۵-۲) یادداشت مدیر روی پیگیری فروش (با نوتیف برای اپراتور)</div>
+            <div class="card-body">
+                <p class="mb-2">مسیر: <strong>پیگیری فروش ← جزئیات یا ویرایش یک پیگیری</strong>؛ پایین «توضیحات کامل مکالمه» کادر <strong>«نظرات مدیر / سرپرست»</strong> است.</p>
+                <ol class="small mb-2">
+                    <li>مدیر یا سرپرست (ادمین یا دارندهٔ دسترسی «اپراتورها») متن را می‌نویسد: نکته، سؤال یا دستور. مثال: «پیش‌فاکتور اصلاح‌شده را تا پنجشنبه بفرست و تلفنی پیگیری کن.»</li>
+                    <li>اپراتور همان پیگیری، زنگ <strong>«یادداشت مدیر»</strong> را در نوار بالا با شمارنده می‌بیند؛ روی داشبورد هم کارت زرد «در انتظار اقدام» نمایش داده می‌شود.</li>
+                    <li>با کلیک، مستقیم به همان پیگیری می‌رود؛ بعد از انجام، دکمهٔ «انجام شد» را می‌زند و در صورت نیاز پاسخ کوتاه می‌نویسد.</li>
+                    <li>یادداشت از فهرست بازها خارج می‌شود و تاریخ «دیده شد» و «انجام شد» ثبت می‌ماند.</li>
+                </ol>
+                <div class="alert alert-secondary small mb-0">
+                    فهرست کامل یادداشت‌های باز: منوی <strong>یادداشت‌های مدیر</strong> یا زنگ بالای صفحه (<code class="ltr">/followups/notes</code>).
+                    مدیر همهٔ یادداشت‌ها را می‌بیند؛ اپراتور فقط یادداشت‌های پیگیری‌های خودش را.
+                </div>
             </div>
         </div>
 

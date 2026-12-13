@@ -25,6 +25,7 @@
     <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted">تماس بعدی</div><div><?= e(Jalali::formatDate($followup['next_contact_date'] ?? null)) ?> <?= e($followup['reminder_time'] ? substr($followup['reminder_time'], 0, 5) : '') ?></div></div></div></div>
 </div>
 <div class="card mb-4"><div class="card-header bg-white">توضیحات کامل مکالمه</div><div class="card-body"><?= nl2br(e($followup['conversation_notes'])) ?></div></div>
+<?php require __DIR__ . '/_manager_notes.php'; ?>
 <?php if (!empty($followup['lost_reason']) || !empty($followup['attachment_path']) || !empty($followup['purchase_id'])): ?>
 <div class="card"><div class="card-body row g-3">
     <div class="col-md-4"><div class="text-muted mb-1">دلیل لغو</div><div><?= e($followup['lost_reason'] ?? '-') ?></div></div>

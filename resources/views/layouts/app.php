@@ -52,6 +52,7 @@ $mainNavItems = [
     ['/services/create', 'ثبت سرویس', 'bi-wrench', null, 'services'],
     ['/followups', 'پیگیری فروش', 'bi-telephone-outbound', null, 'followups'],
     ['/followups/create', 'ثبت پیگیری', 'bi-journal-plus', null, 'followups'],
+    ['/followups/notes', 'یادداشت‌های مدیر', 'bi-bell', null, 'followups'],
     ['/reminders', 'یادآوری‌ها', 'bi-bell', null, 'reminders'],
     ['/due-dates', 'مدیریت سررسیدها', 'bi-calendar-event', null, 'due_dates'],
     ['/due-dates/create', 'ثبت سررسید', 'bi-calendar-plus', null, 'due_dates'],
@@ -85,6 +86,17 @@ $mainNavItems = array_values(array_filter($mainNavItems, function ($item) use ($
     return $canSeeNavItem($item) && (($item[4] ?? null) === null || $menuEnabled((string) $item[4]));
 }));
 $adminNavItems = array_values(array_filter($adminNavItems, $canSeeNavItem));
+
+// Manager notes waiting for this user (bell in the top bar).
+$managerNotesCount = 0;
+if (Auth::check()) {
+    try {
+        $managerNotesCount = (new \App\Repositories\FollowupManagerNoteRepository())
+            ->countOpen((int) (Auth::id() ?? 0), Auth::isAdmin());
+    } catch (\Throwable) {
+        $managerNotesCount = 0;
+    }
+}
 ?>
 <!doctype html>
 <html lang="fa" dir="rtl">
@@ -172,6 +184,14 @@ $renderSidebar('d-none d-xl-flex');
                 <div class="text-muted small ltr">Version <?= e(app_version()) ?></div>
             </div>
             <div class="topbar-actions">
+                <a class="btn btn-sm position-relative <?= $managerNotesCount > 0 ? 'btn-warning' : 'btn-outline-secondary' ?>"
+                   href="<?= e(url('/followups/notes')) ?>" title="یادداشت‌های مدیر / سرپرست">
+                    <i class="bi bi-bell"></i>
+                    <span class="d-none d-md-inline">یادداشت مدیر</span>
+                    <?php if ($managerNotesCount > 0): ?>
+                        <span class="badge bg-danger rounded-pill"><?= e((string) $managerNotesCount) ?></span>
+                    <?php endif; ?>
+                </a>
                 <div class="user-chip">
                     <span class="user-avatar"><?= e(mb_substr(Auth::user()['name'] ?? 'ک', 0, 1)) ?></span>
                     <span>

@@ -29,6 +29,7 @@ use App\Controllers\ReportClubController;
 use App\Controllers\DashboardController;
 use App\Controllers\DueDateController;
 use App\Controllers\FollowupController;
+use App\Controllers\FollowupNoteController;
 use App\Controllers\GuideController;
 use App\Controllers\HealthController;
 use App\Controllers\PortalController;
@@ -93,6 +94,12 @@ $router->post('/followups/edit', [FollowupController::class, 'update']);
 $router->get('/followups/show', [FollowupController::class, 'show']);
 $router->post('/followups/delete', [FollowupController::class, 'delete'], true, 'admin');
 $router->get('/followups/attachment', [FollowupController::class, 'attachment']);
+
+// --- manager/supervisor notes on follow-ups (notification flow for operators)
+$router->get('/followups/notes', [FollowupNoteController::class, 'index']);
+$router->post('/followups/notes', [FollowupNoteController::class, 'store']);
+$router->post('/followups/notes/done', [FollowupNoteController::class, 'done']);
+$router->post('/followups/notes/delete', [FollowupNoteController::class, 'delete'], true, 'admin');
 
 $router->get('/reminders', [ReminderController::class, 'index']);
 $router->post('/reminders/mark-seen', [ReminderController::class, 'markSeen']);

@@ -4,3 +4,4 @@
         <?php require __DIR__ . '/_form.php'; ?>
     </form>
 </div></div>
+<?php require __DIR__ . '/_manager_notes.php'; ?>

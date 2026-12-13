@@ -14,10 +14,22 @@ final class DashboardController
 {
     public function index(): void
     {
+        $managerNotes = [];
+        try {
+            $userId = (int) (\App\Core\Auth::id() ?? 0);
+            if ($userId > 0) {
+                $managerNotes = (new \App\Repositories\FollowupManagerNoteRepository())
+                    ->recentForUser($userId, \App\Core\Auth::isAdmin(), 5);
+            }
+        } catch (Throwable) {
+            $managerNotes = [];
+        }
+
         View::render('dashboard/index', [
             'stats' => (new ReportRepository())->dashboard(),
             'reminderStats' => (new ReminderRepository())->dashboardCounts(),
             'dueDateStats' => $this->dueDateStats(),
+            'managerNotes' => $managerNotes,
         ]);
     }
 

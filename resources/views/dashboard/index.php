@@ -9,6 +9,27 @@
         <a class="btn btn-outline-secondary" href="<?= e(url('/guide')) ?>"><i class="bi bi-mortarboard"></i> آموزش و مثال‌ها</a>
     </div>
 </div>
+<?php if (!empty($managerNotes)): ?>
+<div class="card border-warning mb-3">
+    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span><i class="bi bi-bell text-warning"></i> یادداشت‌های مدیر / سرپرست</span>
+        <a class="small" href="<?= e(url('/followups/notes')) ?>">همهٔ یادداشت‌ها ←</a>
+    </div>
+    <div class="list-group list-group-flush">
+        <?php foreach ($managerNotes as $note): ?>
+            <a class="list-group-item list-group-item-action" href="<?= e(url('/followups/show?id=' . (int) $note['followup_id'])) ?>">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div class="small">
+                        <strong><?= e(trim(((string) ($note['first_name'] ?? '')) . ' ' . ((string) ($note['last_name'] ?? '')))) ?></strong>
+                        — <?= e(mb_substr((string) $note['body'], 0, 120)) ?>
+                    </div>
+                    <span class="badge text-bg-warning text-nowrap">در انتظار اقدام</span>
+                </div>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</div>
+<?php endif; ?>
 <div class="row g-3">
     <?php
     $reportsUrl = url('/reports');
