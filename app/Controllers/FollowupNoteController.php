@@ -95,7 +95,13 @@ final class FollowupNoteController
             return;
         }
 
-        (new FollowupManagerNoteRepository())->markDone($id, $userId, $response);
+        $ok = (new FollowupManagerNoteRepository())->markDone($id, $userId, $response);
+        if (!$ok) {
+            Flash::set('danger', 'ثبت «انجام شد» انجام نشد؛ دوباره تلاش کنید.');
+            \redirect('/followups/show?id=' . (int) $note['followup_id']);
+            return;
+        }
+
         (new ActivityLogger())->log('settings_update', 'یادداشت مدیر #' . $id . ' انجام شد.');
         Flash::set('success', 'یادداشت به‌عنوان انجام‌شده ثبت شد.');
         \redirect('/followups/show?id=' . (int) $note['followup_id']);

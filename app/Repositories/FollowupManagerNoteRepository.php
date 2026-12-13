@@ -86,10 +86,12 @@ final class FollowupManagerNoteRepository
     public function markDone(int $id, int $userId, string $response): bool
     {
         try {
+            // Native prepared statements cannot reuse one named parameter twice,
+            // so the timestamp gets two placeholders.
             $stmt = $this->pdo->prepare(
                 "UPDATE followup_manager_notes
                     SET status = 'done', response = :response, done_by = :done_by, done_at = :done_at,
-                        seen_at = COALESCE(seen_at, :done_at), updated_at = :updated_at
+                        seen_at = COALESCE(seen_at, :seen_fallback), updated_at = :updated_at
                   WHERE id = :id"
             );
             $now = \current_datetime();
@@ -97,6 +99,7 @@ final class FollowupManagerNoteRepository
                 'response' => $response === '' ? null : $response,
                 'done_by' => $userId,
                 'done_at' => $now,
+                'seen_fallback' => $now,
                 'updated_at' => $now,
                 'id' => $id,
             ]);
