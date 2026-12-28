@@ -15,11 +15,14 @@ final class DashboardController
     public function index(): void
     {
         $managerNotes = [];
+        $followupDue = ['today' => 0, 'overdue' => 0];
         try {
             $userId = (int) (\App\Core\Auth::id() ?? 0);
             if ($userId > 0) {
                 $managerNotes = (new \App\Repositories\FollowupManagerNoteRepository())
                     ->recentForUser($userId, \App\Core\Auth::isAdmin(), 5);
+                $followupDue = (new \App\Repositories\FollowupRepository())
+                    ->dueCounts($userId, \App\Core\Auth::isAdmin());
             }
         } catch (Throwable) {
             $managerNotes = [];
@@ -30,6 +33,7 @@ final class DashboardController
             'reminderStats' => (new ReminderRepository())->dashboardCounts(),
             'dueDateStats' => $this->dueDateStats(),
             'managerNotes' => $managerNotes,
+            'followupDue' => $followupDue,
         ]);
     }
 

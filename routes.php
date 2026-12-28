@@ -146,6 +146,7 @@ $router->post('/admin/system-status/backup', [SystemStatusController::class, 'ba
 $router->post('/admin/system-status/restore', [SystemStatusController::class, 'restoreDatabase'], true, 'admin');
 $router->get('/admin/cashback-settings', [CashbackSettingsController::class, 'edit'], true, 'admin');
 $router->post('/admin/cashback-settings', [CashbackSettingsController::class, 'update'], true, 'admin');
+$router->post('/admin/company-name', [CashbackSettingsController::class, 'updateName'], true, 'admin');
 $router->get('/admin/customers/import', [CustomerImportController::class, 'form'], true, 'admin');
 $router->post('/admin/customers/import', [CustomerImportController::class, 'import'], true, 'admin');
 $router->get('/admin/loyalty', [LoyaltyController::class, 'index'], true, 'admin');

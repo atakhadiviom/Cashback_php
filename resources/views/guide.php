@@ -33,6 +33,7 @@ $exampleWinback = Jalali::formatDate(date('Y-m-d', strtotime('-60 days')));
                 <a class="list-group-item list-group-item-action" href="#g-manager-notes">۵-۲) یادداشت مدیر روی پیگیری فروش</a>
                 <a class="list-group-item list-group-item-action" href="#g-festival">۶) جشنواره و تخفیف ویژه</a>
                 <a class="list-group-item list-group-item-action" href="#g-sms">۷) تنظیم پیامک‌ها</a>
+                <a class="list-group-item list-group-item-action" href="#g-due-today">۷-۲) نوتیف «پیگیری امروز» و نام شرکت در پیامک</a>
                 <a class="list-group-item list-group-item-action" href="#g-api">۸) API با مثال</a>
                 <a class="list-group-item list-group-item-action" href="#g-trouble">۹) عیب‌یابی</a>
             </div>
@@ -224,6 +225,20 @@ $exampleWinback = Jalali::formatDate(date('Y-m-d', strtotime('-60 days')));
                     <li>تغییر سطح، یادآوری‌ها، کمپین و جشنواره در کارت «پیامک‌های باشگاه مشتریان» همان صفحه لینک شده‌اند.</li>
                 </ul>
                 <p class="small mb-0 text-muted">اگر «فعال‌سازی کلی» خاموش باشد هیچ پیامکی ارسال نمی‌شود، حتی اگر تیک همهٔ رویدادها روشن باشد.</p>
+            </div>
+        </div>
+
+        <div class="card mb-3" id="g-due-today">
+            <div class="card-header bg-white fw-bold">۷-۲) نام شرکت در پیامک‌ها و نوتیف روزانهٔ «پیگیری امروز»</div>
+            <div class="card-body">
+                <p class="mb-2"><strong>تغییر نام شرکت/فروشگاه:</strong> <a href="<?= e(url('/admin/sms-settings')) ?>">تنظیمات پیامک</a> → کارت «نام شرکت / فروشگاه (در پیامک‌ها)» → نام را بنویس و «ذخیره نام» بزن.
+                    همان نام در نوار کناری و عنوان مرورگر هم می‌آید و در همهٔ پیامک‌ها به‌جای <code class="ltr">{company_name}</code> می‌نشیند.</p>
+                <p class="mb-2"><strong>نوتیف روزانه:</strong> در نوار بالای پنل دکمهٔ «پیگیری امروز» با شمارندهٔ تعداد پیگیری‌هایی است که <code class="ltr">تاریخ تماس بعدی</code> آن‌ها امروز است و هنوز «فروش نهایی/لغو» نشده‌اند.
+                    اگر موردی از روزهای قبل عقب افتاده باشد، در راهنمای دکمه و روی داشبورد هم دیده می‌شود.</p>
+                <div class="alert alert-secondary small mb-0">
+                    با کلیک روی دکمه، فهرست فیلترشده باز می‌شود: <code class="ltr">/followups?due=today</code> و <code class="ltr">/followups?due=overdue</code>.
+                    ادمین پیگیری‌های همهٔ اپراتورها را می‌بیند؛ هر اپراتور فقط پیگیری‌های خودش را.
+                </div>
             </div>
         </div>
 

@@ -97,6 +97,17 @@ if (Auth::check()) {
         $managerNotesCount = 0;
     }
 }
+
+// Follow-ups that must be contacted today / are already late (daily reminder in the top bar).
+$followupDue = ['today' => 0, 'overdue' => 0];
+if (Auth::check()) {
+    try {
+        $followupDue = (new \App\Repositories\FollowupRepository())
+            ->dueCounts((int) (Auth::id() ?? 0), Auth::isAdmin());
+    } catch (\Throwable) {
+        $followupDue = ['today' => 0, 'overdue' => 0];
+    }
+}
 ?>
 <!doctype html>
 <html lang="fa" dir="rtl">
@@ -184,6 +195,13 @@ $renderSidebar('d-none d-xl-flex');
                 <div class="text-muted small ltr">Version <?= e(app_version()) ?></div>
             </div>
             <div class="topbar-actions">
+                <a class="btn btn-sm <?= $followupDue['today'] > 0 ? 'btn-danger' : 'btn-outline-secondary' ?>"
+                   href="<?= e(url('/followups?due=today')) ?>"
+                   title="پیگیری فروش‌هایی که باید امروز انجام شوند<?= $followupDue['overdue'] > 0 ? ' — ' . (int) $followupDue['overdue'] . ' مورد عقب‌افتاده' : '' ?>">
+                    <i class="bi bi-telephone-outbound"></i>
+                    <span class="d-none d-md-inline">پیگیری امروز</span>
+                    <span class="badge <?= $followupDue['today'] > 0 ? 'bg-light text-danger' : 'bg-secondary' ?>"><?= e((string) $followupDue['today']) ?></span>
+                </a>
                 <a class="btn btn-sm position-relative <?= $managerNotesCount > 0 ? 'btn-warning' : 'btn-outline-secondary' ?>"
                    href="<?= e(url('/followups/notes')) ?>" title="یادداشت‌های مدیر / سرپرست">
                     <i class="bi bi-bell"></i>

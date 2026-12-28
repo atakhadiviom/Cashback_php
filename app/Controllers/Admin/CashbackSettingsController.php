@@ -17,6 +17,28 @@ final class CashbackSettingsController
         View::render('admin/cashback_settings', ['settings' => (new CashbackSettingsRepository())->settings()]);
     }
 
+    /**
+     * Saves only the company/shop name. Kept separate from update() so that
+     * changing the name never touches the cashback numbers or the menu list.
+     */
+    public function updateName(): void
+    {
+        Csrf::requireValid();
+
+        $name = trim((string) ($_POST['panel_title'] ?? $_POST['company_name'] ?? ''));
+        $saved = (new CashbackSettingsRepository())->updatePanelTitle($name);
+
+        if (!$saved) {
+            Flash::set('danger', 'ذخیره نام انجام نشد (ستون panel_title در دیتابیس وجود دارد؟).');
+        } else {
+            (new ActivityLogger())->log('settings_update', 'نام شرکت / فروشگاه به «' . $name . '» تغییر کرد.');
+            Flash::set('success', 'نام شرکت / فروشگاه ذخیره شد؛ در نوار کناری و پیامک‌ها ({company_name}) اعمال شد.');
+        }
+
+        $return = (string) ($_POST['return'] ?? '');
+        \redirect($return === 'sms' ? '/admin/sms-settings' : '/admin/cashback-settings');
+    }
+
     public function update(): void
     {
         Csrf::requireValid();

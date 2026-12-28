@@ -9,6 +9,24 @@
         <a class="btn btn-outline-secondary" href="<?= e(url('/guide')) ?>"><i class="bi bi-mortarboard"></i> آموزش و مثال‌ها</a>
     </div>
 </div>
+<?php $followupDue = $followupDue ?? ['today' => 0, 'overdue' => 0]; ?>
+<?php if (($followupDue['today'] ?? 0) > 0): ?>
+<div class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <i class="bi bi-telephone-outbound"></i>
+        <strong>امروز <?= e((string) $followupDue['today']) ?> پیگیری فروش باید انجام دهی.</strong>
+        <?php if (($followupDue['overdue'] ?? 0) > 0): ?>
+            <span class="small">(<?= e((string) $followupDue['overdue']) ?> مورد هم از روزهای قبل عقب افتاده)</span>
+        <?php endif; ?>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-danger" href="<?= e(url('/followups?due=today')) ?>">پیگیری‌های امروز</a>
+        <?php if (($followupDue['overdue'] ?? 0) > 0): ?>
+            <a class="btn btn-sm btn-outline-danger" href="<?= e(url('/followups?due=overdue')) ?>">عقب‌افتاده‌ها</a>
+        <?php endif; ?>
+    </div>
+</div>
+<?php endif; ?>
 <?php if (!empty($managerNotes)): ?>
 <div class="card border-warning mb-3">
     <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center flex-wrap gap-2">

@@ -3,8 +3,9 @@
 <div class="card mb-3"><div class="card-body">
     <h5 class="mb-2">نام شرکت / فروشگاه</h5>
     <p class="text-muted small mb-2">این نام در نوار کناری پنل، عنوان مرورگر، سربرگ چاپ و در پیامک‌ها به‌جای <code class="ltr">{company_name}</code> استفاده می‌شود.</p>
-    <form method="post" action="<?= e(url('/admin/cashback-settings')) ?>" class="row g-2 align-items-end">
+    <form method="post" action="<?= e(url('/admin/company-name')) ?>" class="row g-2 align-items-end">
         <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
+        <input type="hidden" name="return" value="settings">
         <div class="col-md-8">
             <input class="form-control" name="panel_title" value="<?= e(BrandingService::name()) ?>" maxlength="150" placeholder="مثلاً فروشگاه پرشین پارت">
         </div>

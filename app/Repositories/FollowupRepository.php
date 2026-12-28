@@ -151,11 +151,52 @@ final class FollowupRepository
         return $stmt->fetchAll();
     }
 
+    /**
+     * Open follow-ups whose next contact date is today or already overdue.
+     * Admins see every operator, everybody else only their own follow-ups.
+     *
+     * @return array{today: int, overdue: int}
+     */
+    public function dueCounts(int $userId, bool $isAdmin): array
+    {
+        try {
+            $sql = "SELECT
+                        SUM(CASE WHEN f.next_contact_date = CURDATE() THEN 1 ELSE 0 END) AS today,
+                        SUM(CASE WHEN f.next_contact_date < CURDATE() THEN 1 ELSE 0 END) AS overdue
+                      FROM customer_followups f
+                      JOIN customers c ON c.id = f.customer_id
+                     WHERE c.deleted_at IS NULL
+                       AND f.next_contact_date IS NOT NULL
+                       AND f.sales_status NOT IN ('won', 'lost')";
+            $params = [];
+            if (!$isAdmin) {
+                $sql .= ' AND f.operator_id = :operator_id';
+                $params['operator_id'] = $userId;
+            }
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($params);
+            $row = $stmt->fetch() ?: [];
+
+            return [
+                'today' => (int) ($row['today'] ?? 0),
+                'overdue' => (int) ($row['overdue'] ?? 0),
+            ];
+        } catch (\Throwable) {
+            return ['today' => 0, 'overdue' => 0];
+        }
+    }
+
     /** @return array{0: list<string>, 1: array<string, mixed>} */
     private function filters(array $filters): array
     {
         $where = ['c.deleted_at IS NULL'];
         $params = [];
+
+        $due = (string) ($filters['due'] ?? '');
+        if ($due === 'today' || $due === 'overdue') {
+            $where[] = 'f.next_contact_date ' . ($due === 'today' ? '= CURDATE()' : '< CURDATE()');
+            $where[] = "f.sales_status NOT IN ('won', 'lost')";
+        }
 
         if (($filters['lead_source'] ?? '') !== '') {
             $where[] = 'f.lead_source = :lead_source';

@@ -3,6 +3,22 @@
     <h1 class="h3 mb-0">پیگیری‌های فروش</h1>
     <a class="btn btn-primary" href="<?= e(url('/followups/create')) ?>">ثبت پیگیری</a>
 </div>
+<?php $dueFilter = (string) ($filters['due'] ?? ''); ?>
+<?php if ($dueFilter === 'today' || $dueFilter === 'overdue'): ?>
+    <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span>
+            <i class="bi bi-funnel"></i>
+            فیلتر فعال: <?= $dueFilter === 'today' ? 'پیگیری‌های امروز' : 'پیگیری‌های عقب‌افتاده' ?>
+            (<?= e((string) count($followups)) ?> مورد)
+        </span>
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-secondary" href="<?= e(url('/followups?due=' . ($dueFilter === 'today' ? 'overdue' : 'today'))) ?>">
+                <?= $dueFilter === 'today' ? 'عقب‌افتاده‌ها' : 'پیگیری‌های امروز' ?>
+            </a>
+            <a class="btn btn-sm btn-outline-secondary" href="<?= e(url('/followups')) ?>">همهٔ پیگیری‌ها</a>
+        </div>
+    </div>
+<?php endif; ?>
 <div class="card mb-3"><div class="card-body">
     <form class="row g-2" method="get">
         <div class="col-md-2"><input class="form-control ltr" type="text" data-jdp data-jdp-only-date autocomplete="off" placeholder="تاریخ شمسی" name="date_from" value="<?= e($filters['date_from'] ?? '') ?>"></div>
