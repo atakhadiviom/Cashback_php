@@ -123,15 +123,17 @@ final class SmsRepository
     }
 
     /**
-     * Puts pending/failed messages back into the retry queue so they are sent
-     * again with the currently selected provider (e.g. after switching to MaxSMS).
+     * Puts pending/failed messages from the last 7 days back into the retry
+     * queue so they are sent again with the currently selected provider
+     * (e.g. after switching to MaxSMS). Older messages are left alone so
+     * customers do not receive stale notifications.
      *
      * @return int number of messages queued
      */
     public function requeueUnsent(int $limit = 25): int
     {
         $limit = max(1, $limit);
-        $rows = $this->pdo->query("SELECT id FROM sms_logs WHERE status IN ('pending', 'failed') ORDER BY id ASC LIMIT " . $limit)->fetchAll();
+        $rows = $this->pdo->query("SELECT id FROM sms_logs WHERE status IN ('pending', 'failed') AND created_at >= (NOW() - INTERVAL 7 DAY) ORDER BY id ASC LIMIT " . $limit)->fetchAll();
         if (!$rows) {
             return 0;
         }
