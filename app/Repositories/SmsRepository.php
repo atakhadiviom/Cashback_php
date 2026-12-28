@@ -181,8 +181,9 @@ final class SmsRepository
     /** @return array<int, array<string, mixed>> */
     public function dueForRetry(): array
     {
+        // Only recent messages: retrying week-old notifications would surprise customers.
         $stmt = $this->pdo->prepare(
-            "SELECT * FROM sms_logs WHERE status = 'pending' AND next_retry_at IS NOT NULL AND next_retry_at <= :now AND retry_count < 3 ORDER BY id ASC LIMIT 50"
+            "SELECT * FROM sms_logs WHERE status = 'pending' AND next_retry_at IS NOT NULL AND next_retry_at <= :now AND retry_count < 3 AND created_at >= (NOW() - INTERVAL 7 DAY) ORDER BY id ASC LIMIT 50"
         );
         $stmt->execute(['now' => \current_datetime()]);
         return $stmt->fetchAll();
