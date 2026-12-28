@@ -1,4 +1,9 @@
 <h1 class="h3 mb-4">لاگ پیامک</h1>
+<form method="post" action="<?= e(url('/sms/logs/retry')) ?>" class="mb-3" onsubmit="return confirm('پیامک‌های در انتظار و ناموفق (تا ۲۵ مورد) دوباره با سرویس‌دهندهٔ فعلی ارسال شوند؟');">
+    <input type="hidden" name="_csrf" value="<?= e(\App\Core\Csrf::token()) ?>">
+    <button class="btn btn-outline-primary">ارسال مجدد پیامک‌های در انتظار / ناموفق</button>
+    <span class="text-muted small ms-2">بعد از عوض کردن توکن یا سرویس‌دهنده، برای فرستادن دوبارهٔ پیامک‌های جامانده.</span>
+</form>
 <div class="card mb-3"><div class="card-body">
 <form class="row g-2" method="get">
     <div class="col-md-3"><select class="form-select" name="event_type"><option value="">همه رویدادها</option><?php foreach (['purchase'=>'خرید','birthday'=>'تولد','wallet_reduction'=>'کسر کیف پول','welcome'=>'خوشامد'] as $k=>$v): ?><option value="<?= e($k) ?>" <?= ($filters['event_type'] ?? '') === $k ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?></select></div>

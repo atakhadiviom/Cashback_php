@@ -107,10 +107,10 @@ final class SmsService
             return null;
         }
 
-        $logId = $this->sms->logPending($customerId, $phone, $eventType, $message);
+        $logId = $this->sms->logPending($customerId, $phone, $eventType, $message, self::providerName($settings));
 
         try {
-            $result = (new IppanelSmsProvider())->send($settings, $phone, $message);
+            $result = $this->provider($settings)->send($settings, $phone, $message);
             if ($result['ok']) {
                 $this->sms->updateLog($logId, 'sent', $result['response']);
                 (new ActivityLogger())->log('sms_sent', 'پیامک ' . $eventType . ' برای ' . $phone, $customerId);
@@ -135,7 +135,7 @@ final class SmsService
                 break;
             }
             try {
-                $result = (new IppanelSmsProvider())->send($settings, (string) $log['phone_number'], (string) $log['message']);
+                $result = $this->provider($settings)->send($settings, (string) $log['phone_number'], (string) $log['message']);
                 if ($result['ok']) {
                     $this->sms->updateLog((int) $log['id'], 'sent', $result['response']);
                     $count++;
@@ -147,5 +147,20 @@ final class SmsService
             }
         }
         return $count;
+    }
+
+    /** Sends one message through the provider currently selected in the settings. */
+    public function provider(array $settings): IppanelSmsProvider|MaxsmsSmsProvider
+    {
+        return self::providerName($settings) === 'maxsms'
+            ? new MaxsmsSmsProvider()
+            : new IppanelSmsProvider();
+    }
+
+    public static function providerName(array $settings): string
+    {
+        $provider = strtolower(trim((string) ($settings['sms_provider'] ?? '')));
+
+        return in_array($provider, ['ippanel', 'maxsms'], true) ? $provider : 'ippanel';
     }
 }

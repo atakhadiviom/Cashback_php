@@ -135,6 +135,8 @@ $router->get('/admin/activity-logs', [ActivityLogController::class, 'index'], tr
 $router->get('/admin/system-status', [SystemStatusController::class, 'index'], true, 'admin');
 $router->get('/admin/sms-settings', [SettingsController::class, 'edit'], true, 'admin');
 $router->post('/admin/sms-settings', [SettingsController::class, 'update'], true, 'admin');
+$router->post('/admin/sms-settings/test', [SettingsController::class, 'test'], true, 'admin');
+$router->post('/sms/logs/retry', [SmsController::class, 'retryUnsent'], true, 'admin');
 $router->get('/admin/cpanel-settings', [CpanelSettingsController::class, 'edit'], true, 'admin', 'manage_settings');
 $router->post('/admin/cpanel-settings', [CpanelSettingsController::class, 'update'], true, 'admin', 'manage_settings');
 $router->post('/admin/cpanel-settings/setup-cron', [CpanelSettingsController::class, 'setupCron'], true, 'admin', 'manage_settings');

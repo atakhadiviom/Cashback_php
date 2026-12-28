@@ -50,11 +50,19 @@
     <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
     <div class="row g-3">
         <div class="col-md-6">
-            <label class="form-label">توکن API</label>
-            <input class="form-control ltr" name="api_token" placeholder="<?= !empty($settings['api_token']) ? 'توکن ذخیره شده است؛ برای تغییر مقدار جدید وارد کنید' : 'توکن ippanel را وارد کنید' ?>" autocomplete="off">
-            <div class="form-text"><?= !empty($settings['api_token']) ? 'توکن ippanel در دیتابیس ذخیره شده است.' : 'هنوز توکنی در دیتابیس ذخیره نشده است.' ?></div>
+            <label class="form-label">سرویس‌دهنده پیامک</label>
+            <select class="form-select" name="sms_provider">
+                <option value="ippanel" <?= (($settings['sms_provider'] ?? 'ippanel') === 'ippanel') ? 'selected' : '' ?>>ippanel (edge.ippanel.com)</option>
+                <option value="maxsms" <?= (($settings['sms_provider'] ?? '') === 'maxsms') ? 'selected' : '' ?>>maxsms / مکث (api.panelchi.com)</option>
+            </select>
+            <div class="form-text">اگر پنل پیامک شما maxsms (مکث) است، این را روی «maxsms» بگذارید و کلید API آن پنل را در کادر توکن وارد کنید.</div>
         </div>
-        <div class="col-md-6"><label class="form-label">شماره فرستنده</label><input class="form-control ltr" name="sender_number" value="<?= e($settings['sender_number'] ?? '') ?>" placeholder="مثلاً 3000..." autocomplete="off"></div>
+        <div class="col-md-6">
+            <label class="form-label">توکن API</label>
+            <input class="form-control ltr" name="api_token" placeholder="<?= !empty($settings['api_token']) ? 'توکن ذخیره شده است؛ برای تغییر مقدار جدید وارد کنید' : 'توکن ippanel یا کلید API maxsms را وارد کنید' ?>" autocomplete="off">
+            <div class="form-text"><?= !empty($settings['api_token']) ? 'توکن در دیتابیس ذخیره شده است.' : 'هنوز توکنی در دیتابیس ذخیره نشده است.' ?></div>
+        </div>
+        <div class="col-md-6"><label class="form-label">شماره فرستنده</label><input class="form-control ltr" name="sender_number" value="<?= e($settings['sender_number'] ?? '') ?>" placeholder="مثلاً 3000... یا 10001" autocomplete="off"><div class="form-text">برای maxsms معمولاً <span class="ltr">10001</span> است.</div></div>
         <div class="col-12"><hr class="my-1"><div class="fw-bold">رویدادهایی که پیامک می‌فرستند</div><div class="form-text">هر رویداد تیک خودش را دارد و فقط وقتی «فعال‌سازی کلی» روشن باشد کار می‌کند.</div></div>
         <?php foreach (['purchase_sms_enabled'=>'پیامک خرید', 'birthday_sms_enabled'=>'پیامک تولد', 'wallet_reduction_sms_enabled'=>'پیامک کسر کیف پول', 'wallet_credit_sms_enabled'=>'پیامک شارژ کیف پول', 'welcome_sms_enabled'=>'پیامک خوشامد', 'service_sms_enabled'=>'پیامک ثبت سرویس', 'contract_renewal_sms_enabled'=>'پیامک تمدید قرارداد', 'due_date_sms_enabled'=>'پیامک ثبت سررسید', 'due_date_reminder_sms_enabled'=>'یادآوری سررسید', 'cashback_expiry_sms_enabled'=>'هشدار انقضای کش‌بک'] as $name=>$label): ?>
             <div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="<?= e($name) ?>" name="<?= e($name) ?>" <?= !empty($settings[$name]) ? 'checked' : '' ?>><label class="form-check-label" for="<?= e($name) ?>"><?= e($label) ?></label></div></div>
@@ -74,6 +82,18 @@
 </form>
 <div class="mt-3 text-muted small">متغیرها: {first_name} {last_name} {full_name} {purchase_amount} {cashback_amount} {wallet_balance} {birthday} {date} {company_name} {contract_number} {contract_ends_at} {service_type} {service_date} {paid_amount} {due_amount} {due_date} {reference_number} {due_type_label} {expiring_amount} {expiry_date}</div>
 </div></div>
+
+<div class="card mt-3">
+    <div class="card-body">
+        <h5 class="mb-1">ارسال آزمایشی</h5>
+        <p class="text-muted small mb-2">با سرویس‌دهنده و توکن فعلی یک پیامک می‌فرستد و پاسخ خام سرویس را نشان می‌دهد؛ در «لاگ پیامک» هم ثبت می‌شود.</p>
+        <form method="post" action="<?= e(url('/admin/sms-settings/test')) ?>" class="row g-2 align-items-end">
+            <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
+            <div class="col-md-6"><input class="form-control ltr" name="test_phone" placeholder="09120000000" inputmode="numeric" autocomplete="off"></div>
+            <div class="col-md-4"><button class="btn btn-outline-primary w-100">ارسال پیامک آزمایشی</button></div>
+        </form>
+    </div>
+</div>
 
 <div class="card mt-3">
     <div class="card-header bg-white fw-bold">پیامک‌های باشگاه مشتریان</div>

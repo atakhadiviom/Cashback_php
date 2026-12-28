@@ -8,12 +8,45 @@ use App\Core\Csrf;
 use App\Core\Flash;
 use App\Core\View;
 use App\Repositories\SmsRepository;
+use App\Services\BrandingService;
+use App\Services\SmsService;
 
 final class SettingsController
 {
     public function edit(): void
     {
         View::render('admin/sms_settings', ['settings' => (new SmsRepository())->settings()]);
+    }
+
+    /** Sends a test message through the selected provider and shows its raw answer. */
+    public function test(): void
+    {
+        Csrf::requireValid();
+
+        $phone = \normalize_digits(trim((string) ($_POST['test_phone'] ?? '')));
+        if (!preg_match('/^09\d{9}$/', $phone)) {
+            Flash::set('danger', 'شماره موبایل معتبر وارد کنید (مثل 09120000000).');
+            \redirect('/admin/sms-settings');
+        }
+
+        $repo = new SmsRepository();
+        $settings = $repo->settings();
+        $message = 'پیامک آزمایشی ' . BrandingService::name();
+        $providerName = SmsService::providerName($settings);
+
+        $logId = $repo->logPending(null, $phone, 'settings_test', $message, $providerName);
+        $result = (new SmsService())->provider($settings)->send($settings, $phone, $message);
+        $response = (string) ($result['response'] ?? '');
+
+        if ($result['ok']) {
+            $repo->updateLog($logId, 'sent', $response);
+            Flash::set('success', 'پیامک آزمایشی با ' . $providerName . ' ارسال شد. پاسخ: ' . mb_substr($response, 0, 300));
+        } else {
+            $repo->updateLog($logId, 'failed', $response);
+            Flash::set('danger', 'ارسال آزمایشی با ' . $providerName . ' ناموفق بود. پاسخ: ' . mb_substr($response, 0, 400));
+        }
+
+        \redirect('/admin/sms-settings');
     }
 
     public function update(): void
@@ -52,6 +85,14 @@ final class SettingsController
             isset($_POST['wallet_credit_sms_enabled']) ? 1 : 0,
             (string) ($_POST['wallet_credit_template'] ?? '')
         );
+
+        // Provider choice lives in its own guarded update (migration 038).
+        $providerSaved = $repo->updateProvider((string) ($_POST['sms_provider'] ?? 'ippanel'));
+
+        if (!$providerSaved) {
+            Flash::set('warning', 'تنظیمات ذخیره شد، اما انتخاب سرویس‌دهنده ذخیره نشد (ستون sms_provider وجود ندارد؛ مهاجرت ۰۳۸ اجرا نشده است).');
+            \redirect('/admin/sms-settings');
+        }
 
         Flash::set('success', 'تنظیمات پیامک ذخیره شد.');
         \redirect('/admin/sms-settings');

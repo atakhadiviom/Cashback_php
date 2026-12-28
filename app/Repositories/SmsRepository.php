@@ -94,17 +94,54 @@ final class SmsRepository
         }
     }
 
-    public function logPending(?int $customerId, string $phone, string $eventType, string $message): int
+    public function logPending(?int $customerId, string $phone, string $eventType, string $message, string $provider = 'ippanel'): int
     {
-        $stmt = $this->pdo->prepare('INSERT INTO sms_logs (customer_id, phone_number, event_type, message, provider, status, created_at) VALUES (:customer_id, :phone_number, :event_type, :message, "ippanel", "pending", :created_at)');
+        $stmt = $this->pdo->prepare('INSERT INTO sms_logs (customer_id, phone_number, event_type, message, provider, status, created_at) VALUES (:customer_id, :phone_number, :event_type, :message, :provider, "pending", :created_at)');
         $stmt->execute([
             'customer_id' => $customerId,
             'phone_number' => $phone,
             'event_type' => $eventType,
             'message' => $message,
+            'provider' => $provider,
             'created_at' => \current_datetime(),
         ]);
         return (int) $this->pdo->lastInsertId();
+    }
+
+    /** Saves the SMS provider (ippanel | maxsms) without touching the rest of the form. */
+    public function updateProvider(string $provider): bool
+    {
+        $provider = in_array($provider, ['ippanel', 'maxsms'], true) ? $provider : 'ippanel';
+        try {
+            $stmt = $this->pdo->prepare('UPDATE sms_settings SET sms_provider = :provider, updated_at = :updated_at WHERE id = 1');
+            $stmt->execute(['provider' => $provider, 'updated_at' => \current_datetime()]);
+
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Puts pending/failed messages back into the retry queue so they are sent
+     * again with the currently selected provider (e.g. after switching to MaxSMS).
+     *
+     * @return int number of messages queued
+     */
+    public function requeueUnsent(int $limit = 25): int
+    {
+        $limit = max(1, $limit);
+        $rows = $this->pdo->query("SELECT id FROM sms_logs WHERE status IN ('pending', 'failed') ORDER BY id ASC LIMIT " . $limit)->fetchAll();
+        if (!$rows) {
+            return 0;
+        }
+        $stmt = $this->pdo->prepare("UPDATE sms_logs SET status = 'pending', retry_count = 0, next_retry_at = :now WHERE id = :id");
+        $now = \current_datetime();
+        foreach ($rows as $row) {
+            $stmt->execute(['now' => $now, 'id' => (int) $row['id']]);
+        }
+
+        return count($rows);
     }
 
     public function updateLog(int $id, string $status, string $response): void

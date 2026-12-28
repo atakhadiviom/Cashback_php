@@ -239,6 +239,10 @@ $exampleWinback = Jalali::formatDate(date('Y-m-d', strtotime('-60 days')));
                     با کلیک روی دکمه، فهرست فیلترشده باز می‌شود: <code class="ltr">/followups?due=today</code> و <code class="ltr">/followups?due=overdue</code>.
                     ادمین پیگیری‌های همهٔ اپراتورها را می‌بیند؛ هر اپراتور فقط پیگیری‌های خودش را.
                 </div>
+                <hr>
+                <p class="mb-2"><strong>سرویس‌دهندهٔ پیامک (ippanel / maxsms):</strong> در <a href="<?= e(url('/admin/sms-settings')) ?>">تنظیمات پیامک</a> گزینهٔ «سرویس‌دهنده پیامک» را انتخاب کن.
+                    اگر پنل پیامکت <strong>maxsms (مکث)</strong> است: سرویس‌دهنده را روی «maxsms» بگذار، کلید API پنل مکث را در کادر «توکن API» وارد کن و شمارهٔ فرستنده را معمولاً <span class="ltr">10001</span> بگذار.</p>
+                <p class="mb-2">با دکمهٔ «ارسال پیامک آزمایشی» پاسخ خام سرویس را می‌بینی. اگر پیامک‌هایی در وضعیت «در انتظار» مانده‌اند، در <a href="<?= e(url('/sms/logs')) ?>">لاگ پیامک</a> دکمهٔ «ارسال مجدد پیامک‌های در انتظار / ناموفق» را بزن.</p>
             </div>
         </div>
 
