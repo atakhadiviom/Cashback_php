@@ -8,7 +8,7 @@ namespace App\Services;
  * MaxSMS (panelchi) REST API — https://api.panelchi.com
  *
  * Auth:  Authorization: Bearer {api key}
- * Send:  POST /sms/send  { recipient, sourceNumber, text }
+ * Send:  POST /sms/send  { recipients: ["+98..."], sourceNumber, text }
  *
  * The API key is created in the MaxSMS user panel under «وب‌سرویس ← کلیدهای API».
  * The default sender for MaxSMS is 10001.
@@ -31,10 +31,11 @@ final class MaxsmsSmsProvider
         $recipient = self::normalizePhone($phoneNumber);
 
         // Primary field is "text"; some panelchi deployments expect "message".
-        // Try the alternative only when the API answers with a validation error.
+        // The API answers 422 {"errors":{"recipients":...}} when the recipient
+        // list is missing, so recipients is always an array.
         $attempts = [
-            ['recipient' => $recipient, 'sourceNumber' => $sender, 'text' => $message],
-            ['recipient' => $recipient, 'sourceNumber' => $sender, 'message' => $message],
+            ['recipients' => [$recipient], 'sourceNumber' => $sender, 'text' => $message],
+            ['recipients' => [$recipient], 'sourceNumber' => $sender, 'message' => $message],
         ];
 
         $last = ['ok' => false, 'response' => 'maxsms: no response'];
